@@ -337,6 +337,7 @@ function watchScaled(box) {
 
 // Fits every ui.scaled() inside root now, without waiting for the observer: for measuring a screen just built.
 export function fitScaledIn(root) {
+  if (root.matches('.lk-scaled')) fitScaled(root); // a screen that is itself ui.scaled()
   for (const box of root.querySelectorAll('.lk-scaled')) fitScaled(box);
 }
 

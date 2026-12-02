@@ -195,7 +195,7 @@
   padding: 32px; text-align: center; background: var(--lt-veil); overflow: auto;
 }
 .lt-intro-badge { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--lt-line); background: var(--lt-surface); font-size: 14px; font-weight: 500; }
-.lt-intro-title { margin: 0; max-width: 940px; font-family: var(--lt-display); font-weight: 700; font-size: clamp(40px, 6.4vw, 88px); line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+.lt-intro-title { margin: 0; max-width: 940px; font-family: var(--lt-display); font-weight: 700; font-size: clamp(36px, min(6.4vw, 9vh), 88px); line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
 .lt-intro-body { margin: 0; max-width: 640px; font-size: 18px; line-height: 1.6; color: var(--lt-text-2); text-wrap: pretty; }
 .lt-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
 .lt-chip { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--lt-line); border-radius: 999px; background: var(--lt-surface); font-size: 14px; }
@@ -243,14 +243,14 @@
 .lt-root .lt-ringed { border-radius: 10px; box-shadow: 0 0 0 2px var(--lt-surface), 0 0 0 4px var(--lt-focus); animation: lt-ring 1.4s ease-in-out infinite; }
 @keyframes lt-ring { 50% { box-shadow: 0 0 0 2px var(--lt-surface), 0 0 0 7px var(--lt-focus); } }
 
-/* the way on, once a slide has shown everything */
+/* the way on, once a slide has shown everything: in the bottom corner, under the next arrow, clear of what the slide is about */
 .lt-next-hint {
-  position: absolute; right: 66px; top: 50%; z-index: 7; transform: translate(8px, -50%);
+  position: absolute; right: 16px; bottom: 16px; z-index: 7; transform: translateY(8px);
   display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--lt-line); border-radius: 999px;
   background: var(--lt-surface); box-shadow: var(--lt-shadow); font-size: 13px; font-weight: 600; white-space: nowrap;
   opacity: 0; pointer-events: none; transition: opacity .3s ease, transform .3s ease;
 }
-.lt-next-hint.is-shown { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+.lt-next-hint.is-shown { opacity: 1; pointer-events: auto; transform: none; }
 .lt-arrow-next.is-calling { animation: lt-call 1.6s ease-in-out infinite; }
 @keyframes lt-call { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--lt-focus) 25%, transparent); border-color: var(--lt-focus); } }
 
@@ -333,6 +333,15 @@
 .lt-end-link { color: #d4d4d8 !important; font-size: 14px; }
 .lt-btn-ghost-dark { background: transparent; border-color: #52525b; color: #fafafa !important; }
 .lt-made-with { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #a1a1aa !important; text-decoration: none; }
+/* short windows: the end page tightens up so the facts and first steps stay in view */
+@media (max-height: 760px) {
+  .lt-end-inner { padding: 28px 72px 40px; gap: 16px; }
+  .lt-end-title { font-size: clamp(32px, 7vh, 52px); }
+  .lt-end-action { min-height: 46px; }
+  .lt-end-fact { padding: 10px 16px 10px 0; }
+  .lt-end-fact dt { font-size: 18px; }
+  .lt-end-step { padding: 14px; }
+}
 
 /* phones */
 
@@ -368,7 +377,7 @@
   .lt-intro-actions { width: 100%; flex-direction: column; }
   .lt-intro-actions .lt-btn { width: 100%; min-height: 48px; }
   .lt-slide-action { bottom: 12px; }
-  .lt-next-hint { right: 12px; top: 12px; transform: translateY(-8px); }
+  .lt-next-hint { right: 12px; top: 12px; bottom: auto; transform: translateY(-8px); }
   .lt-next-hint.is-shown { transform: none; }
   .lt-note { font-size: 13.5px; }
   .lt-toast { top: 12px; bottom: auto; transform: translate(-50%, -12px); white-space: normal; max-width: calc(100% - 24px); text-align: center; }

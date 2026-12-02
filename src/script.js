@@ -83,8 +83,9 @@ export function applyProps(els, props) {
       if (k.startsWith('--')) el.style.setProperty(k, v == null ? '' : String(v)); else el.style[k] = v == null ? '' : v;
     }
     if (props.vars) for (const [k, v] of Object.entries(props.vars)) el.style.setProperty('--' + k, v == null ? '' : String(v));
-    if (props.add) el.classList.add(...[].concat(props.add));
+    // remove first, so { remove: 'a', add: 'a' } ends with 'a' on
     if (props.remove) el.classList.remove(...[].concat(props.remove));
+    if (props.add) el.classList.add(...[].concat(props.add));
     if (props.toggle) for (const c of [].concat(props.toggle)) el.classList.toggle(c);
   }
 }

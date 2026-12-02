@@ -20,11 +20,15 @@ function injectCss() {
   if (cssInjected || typeof document === 'undefined') return;
   cssInjected = true;
   if (document.querySelector('link[data-landing-css], style[data-landing-css]')) return;
+  const href = new URL('./landing.css', import.meta.url).href;
+  // already linked by the page, without the marker
+  if ([...document.querySelectorAll('link[rel~="stylesheet"]')].some((l) => l.href === href)) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = new URL('./landing.css', import.meta.url).href;
+  link.href = href;
   link.dataset.landingCss = '';
-  document.head.append(link);
+  // before the page's own stylesheets, so a page's rules win over Landing's at equal specificity
+  document.head.insertBefore(link, document.head.querySelector('link[rel~="stylesheet"], style'));
 }
 
 export function tour(target, options) {
@@ -454,6 +458,8 @@ export class Tour {
       ops = ops.slice(lead);
     }
     if (s.kind === 'feature') this.spotlight(s);
+    // the screen is rebuilt for every slide: whatever it already shows must not play its entry animation again
+    if (screen.getAnimations) for (const a of screen.getAnimations({ subtree: true })) if (a.effect && a.effect.getTiming().iterations !== Infinity) a.finish();
     // zoom: start where the last slide was, then move to this slide's part of the screen
     const to = this.zoomFor(s);
     screen.style.transform = from;
