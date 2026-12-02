@@ -1,0 +1,124 @@
+# Landing
+
+Full-screen guided product tours, built from fake screens you script in code. One idea per slide, it plays by itself until the visitor takes over, every slide is one key or one click away, and every path ends on the one action you want people to take.
+
+No dependencies and no build step: one ES module and one stylesheet. The stylesheet loads Inter, Inter Tight and JetBrains Mono from Google Fonts; remove that `@import` at the top of `landing.css` to self-host them or use your own.
+
+```sh
+npm run dev    # http://localhost:4321, Landing's own landing page
+npm test       # navigation tests (Node 20+)
+```
+
+## A tour in one file
+
+```js
+import { tour, ui } from './landing/src/index.js';
+
+// A fake screen. It is rebuilt for every slide, so it must be a function.
+const screen = () => ui.window([
+  ui.toolbar([ui.title('Q1 plan', { icon: 'home' }), ui.spacer(), ui.button('Share', { variant: 'primary', id: 'share' })]),
+  ui.timeline({
+    columns: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'], today: 1.4,
+    rows: [
+      ui.track('Billing', [ui.bar('Build', { at: 0, len: 3, tone: 'blue' })]),
+      ui.track('Mobile', [ui.bar('Beta', { at: 2, len: 2, tone: 'green', id: 'beta' })], { id: 'mobile' }),
+    ],
+  }),
+]);
+
+tour('#app', {
+  product: { name: 'Roadmap', logo: '<svg …>' },
+  themes: ['light', 'dark'],          // only the themes your product really has
+  screen,
+  cta: { label: 'Install' },          // the top-right button; jumps to the last slide
+  intro: { badge: 'Gantt charts · Mac and Windows', title: 'Plan your team’s work on one Gantt chart.', body: '…' },
+  end: {
+    name: 'Install', eyebrow: 'Get Roadmap', title: 'Your next plan is two clicks away.',
+    actions: [{ label: 'Download for Mac', note: '.dmg', href: '…' }, { label: 'Download for Windows', note: '.exe', href: '…' }],
+    facts: [{ value: '18 KB', label: 'JavaScript, gzipped' }],  // optional: size, technology, support
+    steps: [{ title: 'Open the installer', body: '…' }, { title: 'Start a plan', body: '…' }],
+    live: { label: 'Try the live app', href: '…' },   // optional, and only ever after the tour
+  },
+})
+  .slide({ name: 'Drag', title: 'Drag a bar to move dates', body: 'Grab a phase and drop it in its new week.', focus: '#mobile' },
+    (s) => s.drag('#beta', { vars: { at: 4 } }).note('#beta', 'Beta moved two months'))
+  .slide({ name: 'Share', title: 'Share it, or present it', focus: '#share',
+    action: { label: 'Send the link', run: (s) => s.click('#share').toast('Link copied') } })
+  .start();
+```
+
+Or put it on any page with the element:
+
+```html
+<script type="module" src="./landing/src/element.js"></script>
+<landing-tour src="./roadmap.tour.js"></landing-tour>
+```
+
+where `roadmap.tour.js` has `export default (el) => tour(el, { … }).slide(…)`.
+
+## How a tour is put together
+
+- **Intro**: the headline over the blurred screen and “Show me around”. Set `intro.chips: true` to add a chip per feature slide that jumps to it.
+- **Feature slides**: one per `.slide()`. The `focus` selector stays lit and the rest dims. There is no fixed explainer card: the steps show what the slide is about, and where words help, a step puts up a coachmark with `note()`. A slide can have none, one or several, each appearing at the moment it makes sense. `title` and `body` are read out to screen readers. `delay` (ms, default 380) is the beat before the first step. `zoom: sel` (or a list) shows only that part of the screen, brought up to fill the stage (at most 1.8×, or `zoomMax`), so the slide is about one thing; the camera moves between slides. On phones notes dock to the bottom, latest only.
+- **End**: always dark. One headline, your actions, a few first steps and “Replay the tour”.
+
+Moving around (keys work while focus is in the tour, or nowhere in particular and the tour is on screen): arrow keys, Page Up/Down, Space and Shift+Space, Home and End, number keys 1–9, the scroll wheel (one gesture moves one slide), swiping on phones, the side arrows, the dots, the slide menu behind the slide label, and the intro chips when they are on. Every slide has its own URL (`#drag`), and the browser’s Back button goes to the previous slide.
+
+## Steps
+
+`.slide(def, (s) => s…)` records steps that act on the fake screen:
+
+| step | what it does |
+| --- | --- |
+| `wait(ms)` | pauses |
+| `move(sel)` | moves the ghost cursor to an element |
+| `click(sel, { props })` | moves, presses, optionally changes the element |
+| `type(sel, text, { speed })` | types into an element |
+| `set(sel, props)` | changes elements: `{ text, attrs, style, vars, add, remove, toggle }` |
+| `show(sel)`, `hide(sel)` | toggles `hidden` |
+| `drag(sel, props)` | presses, applies `props` while the cursor follows, lets go |
+| `note(sel, text)` or `note(sel, { title, body, place })` | a coachmark next to `sel`, with an arrow, on the side with room (`place` picks one when it fits). It stays put until the slide ends or `unnote()`. Point it at something on screen; take it down before scrolling what it points at. It may also point at the tour's own controls (`.lt-dots`, `.lt-label`, `.lt-arrow-next`, `.lt-theme`; `ring: true` rings them); where that control is hidden, as the dots and arrows are on phones, the note is skipped |
+| `unnote()` | takes this slide's notes down |
+| `zoom(sel, { max, pad })` | brings part of the screen up to fill the stage, for the rest of the slide; `zoom(null)` shows it all again |
+| `toast(text)` | a short message at the bottom of the stage |
+| `call(fn)` | your own step; gets `{ screen, stage, $, $$, tour, instant, replay }`. `replay` is true while an earlier slide is rebuilt; `instant` is also true under reduced motion |
+
+When a visitor jumps to slide 5, Landing rebuilds the screen and replays slides 1–4 instantly, so every slide always looks right whatever the order. A slide’s opening `set`, `show`, `hide` and `call` steps, before anything moves, are applied with that replay, so a slide never shows the last one’s screen first. Steps must therefore only depend on the screen, never on outside state.
+
+A slide can offer one thing to try with `action: { label, done, run }`: a button at the bottom of the stage. It is applied once and replayed on later slides; clicking again undoes it. With `repeat: true` it runs on every click and is never replayed (for things like switching the theme).
+
+## The screen kit
+
+`ui.window`, `ui.browser`, `ui.split`, `ui.pane`, `ui.toolbar`, `ui.spacer`, `ui.title`, `ui.button`, `ui.segmented`, `ui.badge`, `ui.text`, `ui.row`, `ui.col`, `ui.field`, `ui.prompt`, `ui.sidebar`, `ui.list`, `ui.table`, `ui.timeline`, `ui.track`, `ui.bar`, `ui.milestone`, `ui.board`, `ui.node`, `ui.edge`, `ui.pin`, `ui.popover`, `ui.code`, plus `ui.h(tag, props, …children)` for anything else.
+
+To make a fake look real, use real sizes and real content, not grey bars:
+
+| element | what it is |
+| --- | --- |
+| `ui.scaled(child, { width = 1280, height })` | lays a screen out at full size and shrinks it to fit its box, so text and buttons stay real. Without `height` the screen keeps its width and takes the box's shape |
+| `ui.phone(child, { width = 390, height = 844, time })` | a phone with a status bar and a full-size screen, scaled to its box |
+| `ui.avatar(name, { tone, size, src })`, `ui.avatars(names, { max })` | people: initials on a colour that stays the same per name, or overlapping with “+n” |
+| `ui.stat(label, value, { delta, trend })` | a number with its change and a sparkline |
+| `ui.sparkline(values, { tone })`, `ui.chart(values, { labels, highlight })` | a trend line and a small bar chart from your numbers |
+
+Tones: `gray`, `blue`, `teal`, `green`, `amber`, `red`, `purple`. Timeline positions are in columns: `{ at: 2, len: 3 }`. Every colour is a CSS variable (`--lt-*` for the player, `--lk-*` for the kit) with a light and a dark value, so a theme for your product is a block of variables.
+
+## Options
+
+| option | default | |
+| --- | --- | --- |
+| `product` | | `{ name, logo }`, where `logo` is SVG markup or an image URL |
+| `screen` | | a function returning the fake screen |
+| `themes` | `['light']` | the themes your product supports. With two or more, the tour opens in the visitor’s system theme and shows a toggle |
+| `theme` | | force a theme |
+| `cta` | `{ label: 'Get started' }` | the top-right button |
+| `intro`, `end` | | the first and last slides |
+| `autoplay` | `true` | the tour plays by itself: the intro starts it after a moment, and each slide moves on by itself once it has shown everything (with a short countdown under “Next”). Anything the visitor does, a click, a key, a scroll or a swipe, turns it off; the play button next to the dots turns it back on |
+| `autoplayDelay` | `2600` | ms to wait on a finished slide before autoplay moves on |
+| `history` | `'push'` | `'push'`, `'replace'` or `false` |
+| `keyboard` | `true` | listen to keys on the whole window |
+| `fill` | `'viewport'` | `'container'` to fill the target element instead of the screen |
+| `badge` | `true` | “Tour made with Landing” on the last slide |
+| `onSlide` | | called with `{ index, id, kind }`; the root also fires `landing:slide` and `landing:theme` events |
+
+The tour instance has `go(indexOrId)`, `next()`, `prev()`, `setTheme(name)`, `toggleTheme()` and `destroy()`.

@@ -1,0 +1,19 @@
+{
+  "name": "@dobrinov/landing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Full-screen guided product tours built from fake, scriptable screens. No dependencies.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./element": "./src/element.js",
+    "./landing.css": "./src/landing.css"
+  },
+  "files": ["src"],
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=20" }
+}

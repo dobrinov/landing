@@ -1,0 +1,181 @@
+/* Extra pieces for Landing's own tour: this very page, at full size, inside the preview.
+   Sizes match the real player (landing.css) so the scaled-down page reads as the real one. */
+
+.ld-editor .lk-split { flex: 1; }
+.ld-cmd { font-family: var(--lt-mono); font-size: 12px; color: var(--lt-text-3); padding: 5px 10px; border-radius: 6px; background: var(--lt-chip); }
+
+.ld-preview { position: relative; background: var(--lt-ground); }
+.ld-preview > .lk-browser { inset: 14px; border: 1px solid var(--lt-line); border-radius: 12px; overflow: hidden; box-shadow: var(--lt-shadow); }
+.ld-device { position: absolute; inset: 18px; display: flex; align-items: center; justify-content: center; }
+
+/* ——— the page ——— */
+.ld-page { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; padding: 0 16px 16px; background: var(--lt-ground); color: var(--lt-text); font-family: var(--lt-font); font-size: 14px; }
+.ld-nav { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; flex-shrink: 0; padding: 0 4px; }
+.ld-name { display: flex; align-items: center; gap: 10px; font-family: var(--lt-display); font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.ld-name svg { border-radius: 7px; }
+.ld-label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--lt-mono); font-size: 12px; letter-spacing: .08em; color: var(--lt-text-3); white-space: nowrap; }
+.ld-dots { display: flex; align-items: center; }
+.ld-dots > span { width: 26px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.ld-dots > span::before { content: ''; width: 6px; height: 6px; border-radius: 3px; background: var(--lt-dot); transition: width .3s ease, background-color .3s ease; }
+.ld-dots > span.is-seen::before { background: var(--lt-dot-seen); }
+.ld-dots > span.is-on::before { width: 24px; background: var(--lt-text); }
+.ld-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.ld-theme { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--lt-line); border-radius: 9px; background: var(--lt-surface); }
+.ld-cta { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 9px; background: var(--lt-ink); color: var(--lt-on-ink); font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+.lt-spot .ld-stage.lt-lit { border-radius: 16px; }
+.ld-stage { container-type: size; position: relative; flex: 1; min-height: 0; border: 1px solid var(--lt-line); border-radius: 16px; background: var(--lt-surface); overflow: hidden; }
+
+.ld-hero { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 28px 80px; text-align: center; }
+.ld-hero-badge { padding: 4px 12px; border: 1px solid var(--lt-line); border-radius: 999px; font-size: 12px; font-weight: 500; }
+.ld-hero-title { max-width: 520px; font-family: var(--lt-display); font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+.ld-hero-body { max-width: 440px; font-size: 14px; line-height: 1.55; color: var(--lt-text-2); text-wrap: pretty; }
+.ld-hero-actions { display: flex; gap: 8px; }
+.ld-hero-actions > * { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border: 1px solid var(--lt-line); border-radius: 9px; font-size: 14px; font-weight: 600; transition: transform .15s ease; }
+.ld-hero-actions b { border-color: transparent; background: var(--lt-ink); color: var(--lt-on-ink); }
+.ld-hero-actions .is-pressed { transform: scale(.96); }
+
+/* the page on a phone */
+.ld-page-phone { padding: 0 10px 10px; }
+.ld-page-phone .ld-nav { display: flex; gap: 10px; height: 56px; }
+.ld-page-phone .ld-label { flex: 1; font-size: 11px; }
+.ld-page-phone .ld-theme { width: 36px; height: 36px; }
+.ld-page-phone .ld-cta { height: 36px; padding: 0 12px; font-size: 14px; }
+.ld-progress { position: absolute; left: 0; right: 0; top: 0; z-index: 4; height: 3px; background: var(--lt-line); }
+.ld-progress i { display: block; height: 100%; background: var(--lt-text); }
+
+.ld-part { transition: opacity .35s ease, transform .35s ease; }
+.ld-off { opacity: 0 !important; transform: translateY(8px); }
+
+@media (max-width: 900px) {
+  .ld-editor > .lk-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34% minmax(0, 1fr); }
+  .ld-editor.ld-nocode > .lk-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: 0 minmax(0, 1fr); }
+  .ld-editor.ld-nocode > .lk-split > * + * { border-top: 0; }
+  .ld-editor > .lk-split > * + * { border-left: 0; border-top: 1px solid var(--lt-line); }
+  .ld-cmd { display: none; }
+  .ld-editor > .lk-split .lk-code { font-size: 10.5px; line-height: 1.6; padding: 8px 0; }
+  .ld-editor > .lk-split .lk-code-line { gap: 10px; padding: 0 10px; }
+  .ld-editor > .lk-toolbar { padding: 0 10px 0 14px; height: 46px; }
+  .ld-preview > .lk-browser { inset: 8px; }
+  .ld-preview > .lk-browser .lk-browser-bar { height: 32px; }
+}
+/* the ordinary landing page the first slide starts from */
+.ldb { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: #ffffff; color: #111827; font-family: var(--lt-font); transition: opacity .6s ease; }
+[data-theme='dark'] .ldb { background: #0f1115; color: #e5e7eb; }
+.ldb.is-gone { opacity: 0; pointer-events: none; }
+.ldb-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 40px; height: 72px; padding: 0 56px; background: inherit; border-bottom: 1px solid rgba(127, 127, 127, .15); }
+.ldb-links { flex: 1; display: flex; gap: 28px; font-size: 15px; color: #6b7280; }
+.ldb-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 10px; font-size: 15px; font-weight: 600; }
+.ldb-btn-dark { border-color: transparent; background: #4a6cff; color: #fff; }
+.ldb-btn-light { border-color: transparent; background: #fff; color: #111827; }
+.ldb-btn svg { width: 16px; height: 16px; }
+.ldb-hero { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 72px 120px 48px; text-align: center; }
+.ldb-eyebrow { font-size: 14px; font-weight: 600; color: #4a6cff; }
+.ldb-title { max-width: 760px; font-family: var(--lt-display); font-size: 60px; font-weight: 700; line-height: 1.05; letter-spacing: -.035em; }
+.ldb-sub { max-width: 600px; font-size: 18px; line-height: 1.55; color: #6b7280; }
+.ldb-ctas { display: flex; gap: 12px; margin-top: 8px; }
+.ldb-shot { position: relative; margin: 0 120px; height: 420px; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 70px rgba(17, 24, 39, .18), 0 0 0 1px rgba(127, 127, 127, .2); transition: transform .8s cubic-bezier(.3, .7, .2, 1), opacity .8s ease; }
+.ldb-shot-img { position: absolute; inset: 0; display: flex; background: var(--lk-code-bg); filter: saturate(.6); opacity: .75; }
+.ldb-play { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: rgba(17, 24, 39, .85); color: #fff; }
+.ldb-time { position: absolute; right: 16px; bottom: 16px; padding: 3px 8px; border-radius: 6px; background: rgba(17, 24, 39, .8); color: #fff; font-size: 13px; font-weight: 600; }
+.ldb-section { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 96px 120px 32px; text-align: center; }
+.ldb-h2 { font-family: var(--lt-display); font-size: 40px; font-weight: 700; letter-spacing: -.03em; }
+.ldb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0 120px 96px; }
+.ldb-feature { display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid rgba(127, 127, 127, .2); border-radius: 14px; font-size: 15px; line-height: 1.5; color: #6b7280; transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .6s ease; transition-delay: calc(var(--k) * 70ms); }
+.ldb-feature b { font-size: 18px; color: var(--lt-text); }
+.ldb-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 6px; border-radius: 10px; background: var(--lk-c-bg); color: var(--lk-c-text); }
+.ldb-band { display: flex; align-items: center; justify-content: space-between; margin: 0 120px 48px; padding: 40px 48px; border-radius: 18px; background: #4a6cff; color: #fff; }
+.ldb-foot { padding: 24px 120px 40px; font-size: 14px; color: #9ca3af; }
+.ldb-fade { transition: opacity .5s ease; }
+
+/* the morph: text goes, the boxes fly up into the dots, the video becomes the stage */
+.ldb.is-morph .ldb-fade, .ldb.is-morph .ldb-head .ldb-links, .ldb.is-morph .ldb-head .ldb-btn { opacity: 0; }
+.ldb.is-morph .ldb-feature { transform: translate(calc((var(--k) - 2.5) * -40px), -1100px) scale(.05); opacity: 0; }
+.ldb.is-morph .ldb-shot { transform: translateY(-260px) scale(1.18); opacity: .0; }
+
+/* the code comes in on the Code slide; until then the screen is the browser, with room for the coachmark */
+.ld-editor > .lk-split { transition: grid-template-columns .6s cubic-bezier(.3, .7, .2, 1), grid-template-rows .6s cubic-bezier(.3, .7, .2, 1); }
+@media (min-width: 901px) {
+  .ld-editor > .lk-split { grid-template-columns: 44% minmax(0, 1fr); }
+  .ld-editor.ld-nocode > .lk-split { grid-template-columns: 0% minmax(0, 1fr); }
+  .ld-editor.ld-nocode > .lk-split > * + * { border-left: 0; }
+}
+.ld-editor.ld-nocode > .lk-toolbar { display: none; }
+#code-pane { overflow: hidden; }
+.ld-preview > .lk-browser, .ld-device { transition: left .6s cubic-bezier(.3, .7, .2, 1); }
+.ld-page { transition: background-color .4s ease, color .4s ease; }
+.ld-page .ld-nav, .ld-page .ld-stage, .ld-page .ld-theme, .ld-page .ld-cta, .ld-page .lk-browser, .ld-page .lk-browser-bar, .ld-page .lk-browser-url, .ld-page .ld-hero-actions > * { transition: background-color .4s ease, border-color .4s ease, color .4s ease; }
+
+/* the Phones slide turns the phone: it rotates, then becomes a landscape phone with the page upright */
+.ld-device { container-type: size; }
+/* the phone keeps its size: its long side is --ld-long in portrait and in landscape */
+.ld-device .lk-phone { --ld-long: min(100cqh, 100cqw); height: var(--ld-long); width: calc(var(--ld-long) * 390 / 844); max-width: none; aspect-ratio: auto; transition: transform .7s cubic-bezier(.45, 0, .2, 1); }
+.ld-device.is-turning .lk-phone { transform: rotate(-90deg); }
+/* turned: the same phone, now landscape (the rotated portrait covers exactly this box), and the screen turns upright */
+.ld-device.is-landscape .lk-phone { width: var(--ld-long); height: calc(var(--ld-long) * 390 / 844); transition: none; }
+.ld-device.is-landscape .lk-phone-screen > * { animation: ld-upright .55s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes ld-upright { from { opacity: 0; transform: rotate(-90deg) scale(.6); } 40% { opacity: 0; } }
+.ld-device.is-landscape .lk-phone-status { display: none; }
+.ld-device.is-landscape .lk-phone-island { top: 50%; left: 18px; width: 22px; height: 90px; transform: translateY(-50%); }
+
+.ld-page .ld-hero-actions > * { transition: transform .7s cubic-bezier(.3, .7, .2, 1), background-color .4s ease, border-color .4s ease, color .4s ease; }
+/* Phones and tablets slide: the landscape phone grows into a tablet */
+.ld-tablet-only { display: none; }
+.ld-device.is-tablet .lk-phone { --ld-tab-w: min(100cqw, 100cqh * 1180 / 820); width: var(--ld-tab-w); height: calc(var(--ld-tab-w) * 820 / 1180); padding: 14px; border-radius: 30px; transition: width .8s cubic-bezier(.3, .7, .2, 1), height .8s cubic-bezier(.3, .7, .2, 1), border-radius .8s ease, padding .8s ease; }
+.ld-device.is-tablet .lk-phone-screen { border-radius: 16px; }
+.ld-device.is-tablet .lk-phone-screen > * { animation: none; }
+.ld-device.is-tablet .lk-phone-island { left: 6px; width: 6px; height: 6px; border-radius: 50%; background: #2a2a30; }
+.ld-device.is-tablet .ld-progress { display: none; }
+.ld-device.is-tablet .ld-tablet-only { display: flex; margin: 0 auto; }
+.ld-device.is-tablet .ld-page-phone .ld-label { flex: none; }
+.ld-device.is-tablet .ld-page-phone { padding: 0 16px 16px; }
+.ld-device.is-tablet .ld-page-phone .ld-nav { height: 64px; }
+/* Example Inc.'s page in the preview: its headline over its own product, blurred */
+.ld-hero { position: relative; overflow: hidden; }
+.ld-hero > * { position: relative; z-index: 1; }
+.ld-hero > .ld-hero-app { position: absolute; inset: 8% 6% auto; z-index: 0; filter: blur(6px); opacity: .22; pointer-events: none; }
+/* One browser, one page: Example Inc.'s site fills the preview's browser, with no frames inside it */
+#pv { padding: 0; }
+#pv > .ld-stage, .lt-spot #pv > .ld-stage.lt-lit { border: 0; border-radius: 0; }
+.ld-after { position: absolute; inset: 0; background: var(--lt-surface); }
+/* the editor around the browser only shows once there is code in it */
+.ld-editor { transition: border-color .6s ease, box-shadow .6s ease, background-color .6s ease; }
+.ld-editor.ld-nocode { border-color: transparent; box-shadow: none; background: transparent; }
+.ld-editor.ld-nocode .ld-preview { background: transparent; }
+/* until the Code slide, the browser is the stage itself: no frame inside a frame */
+.ld-editor.ld-nocode .ld-preview > .lk-browser { inset: 0; border-color: transparent; border-radius: 0; box-shadow: none; }
+.ld-hero > .ld-hero-app { transition: filter .6s ease, opacity .6s ease, inset .6s cubic-bezier(.3, .7, .2, 1); }
+.ld-hero > :not(.ld-hero-app) { transition: opacity .4s ease; }
+.is-app .ld-hero > :not(.ld-hero-app) { opacity: 0; pointer-events: none; }
+.is-app .ld-hero > .ld-hero-app { inset: 24px 28px 28px; display: flex; flex-direction: column; filter: none; opacity: 1; }
+/* the open chart fills the page: its rows share the height, each bar in the middle of its row */
+.is-app .ld-hero-app .lk-timeline-body { display: flex; flex-direction: column; }
+.is-app .ld-hero-app .lk-track { flex: 1; height: auto; }
+.is-app .ld-hero-app .lk-bar { top: calc(50% - 13px); height: 26px; font-size: 13px; }
+.ld-hero-app .lk-track { transition: height .6s cubic-bezier(.3, .7, .2, 1); }
+/* The gantt chart, once open: what the slides after the first act on */
+#pv-inner .lk-track { transition: height .6s cubic-bezier(.3, .7, .2, 1), opacity .35s ease; }
+#pv-inner.ld-spot .lk-track:not(.is-lit) { opacity: .25; }
+#pv-inner .lk-bar { transition: left .7s cubic-bezier(.4, 0, .2, 1), width .7s cubic-bezier(.4, 0, .2, 1), box-shadow .2s ease, transform .2s ease; }
+#pv-inner .lk-bar.is-hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, .16); }
+#pv-inner .lk-bar.is-selected { box-shadow: 0 0 0 2px var(--lt-surface), 0 0 0 4px var(--lt-text); }
+/* on the phone and the tablet: the open gantt chart under the tour's own bar, its rows sharing the height */
+.ld-phone-app { position: absolute; inset: 10px 0 0; display: flex; flex-direction: column; }
+.ld-phone-app .lk-timeline-body { display: flex; flex-direction: column; }
+.ld-phone-app .lk-track { flex: 1; height: auto; min-height: 30px; }
+.ld-phone-app .lk-bar { top: calc(50% - 11px); }
+.ld-phone-app .lk-track-name { font-size: 11px; }
+
+/* the ordinary page at phone width (the preview lays it out 640 wide there) */
+#pv { container-type: inline-size; }
+@container (max-width: 700px) {
+  .ldb-head { gap: 20px; padding: 0 24px; }
+  .ldb-links { visibility: hidden; }
+  .ldb-hero { padding: 48px 32px 36px; }
+  .ldb-title { font-size: 46px; }
+  .ldb-shot { margin: 0 32px; height: 340px; }
+  .ldb-section { padding: 72px 32px 28px; }
+  .ldb-grid { grid-template-columns: repeat(2, 1fr); padding: 0 32px 72px; }
+  .ldb-band { margin: 0 32px 40px; padding: 32px; }
+  .ldb-foot { padding: 24px 32px 40px; }
+}
