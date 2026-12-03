@@ -637,7 +637,13 @@
 .lt-intro .lt-btn-primary { position: relative; }
 .lt-next-hint.is-auto::after, .lt-btn-primary.is-auto::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--lt-focus); transform-origin: left; animation: lt-auto var(--lt-auto-ms, 2600ms) linear both; }
 @keyframes lt-auto { from { transform: scaleX(0); } }
-.lt-root:is([data-kind='end'], [data-kind='install']) .lt-autoplay { display: none; }
+.lt-root:is([data-kind='end'], [data-kind='install']) :is(.lt-autoplay, .lt-auto-note) { display: none; }
+/* the coachmark that points at the play button once a visitor has stopped autoplay */
+.lt-nav { position: relative; z-index: 12; }
+.lt-auto-wrap { position: relative; display: flex; }
+.lt-auto-note { left: 50%; top: 42px; transform: translateX(-50%); --ax: 50%; max-width: none; color: var(--lt-text); font-weight: 500; white-space: nowrap; }
+.lt-auto-note[hidden] { display: none; }
+.lt-auto-note .lt-note-arrow { top: -7px; left: calc(var(--ax) - 6px); border-top-color: var(--lt-line); border-left-color: var(--lt-line); }
 
 /* compare: two versions, one over the other, and a handle to slide between them */
 .lk-compare { position: relative; width: 100%; height: 100%; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; }

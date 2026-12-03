@@ -158,6 +158,9 @@ export class Tour {
       type: 'button', class: 'lt-autoplay', 'data-lt-keep-auto': '',
       on: { click: () => this.setAutoplay(!this.autoplay) },
     }, svg(PLAY), svg(PAUSE), this.autoTip = h('span', { class: 'lt-tip' }));
+    // once a visitor takes over from autoplay, a coachmark under the button shows how to get it back
+    this.autoNote = h('div', { class: 'lt-note lt-auto-note', role: 'status', hidden: true },
+      h('span', { class: 'lt-note-arrow' }), 'Autoplay stopped. Press play to carry on.');
 
     const cta = o.cta || {};
     this.ctaBtn = h('button', { type: 'button', class: 'lt-cta', on: { click: () => this.go(this.convertIndex) } },
@@ -168,7 +171,7 @@ export class Tour {
         h('button', { type: 'button', class: 'lt-home', 'aria-label': (p.name || 'Product') + ', back to the start', on: { click: () => this.go(0) } },
           logo, h('span', { class: 'lt-name' }, p.name || '')),
         h('div', { class: 'lt-label-wrap' }, this.labelBtn, this.menu)),
-      h('div', { class: 'lt-nav-mid' }, h('nav', { class: 'lt-dots', 'aria-label': 'Slides' }, this.dots), this.autoBtn),
+      h('div', { class: 'lt-nav-mid' }, h('nav', { class: 'lt-dots', 'aria-label': 'Slides' }, this.dots), h('span', { class: 'lt-auto-wrap' }, this.autoBtn, this.autoNote)),
       h('div', { class: 'lt-actions' },
         this.pageParam ? h('a', { class: 'lt-page-link', href: this.pageHref(), title: 'View as one page', 'aria-label': 'View as one page' }, svg(PAGE), h('span', null, 'View as one page')) : null,
         this.themeBtn, this.ctaBtn));
@@ -328,7 +331,9 @@ export class Tour {
         if (e.target instanceof Element && e.target.closest('.lt-arrow-next')) return;
       }
       this.setAutoplay(false);
+      this.showAutoNote();
     };
+    this.onAutoNoteDismiss = () => this.hideAutoNote();
     this.onDocClick = (e) => {
       if (!this.menu.hidden && !this.menu.contains(e.target) && !this.labelBtn.contains(e.target)) this.closeMenu();
     };
@@ -576,6 +581,7 @@ export class Tour {
   setAutoplay(on) {
     this.autoplay = !!on;
     this.syncAutoplay();
+    this.hideAutoNote();
     if (!this.autoplay) {
       clearTimeout(this.autoTimer);
       this.nextHint.classList.remove('is-auto');
@@ -585,6 +591,21 @@ export class Tour {
     // turned on from the intro: start the tour; on a slide that has finished: move on after the pause
     if (this.slides[this.i].kind === 'intro') this.next();
     else this.scheduleAuto();
+  }
+
+  // points at the play button; the next click anywhere (the press that stopped autoplay aside) puts it away
+  showAutoNote() {
+    const kind = this.slides[this.i]?.kind;
+    if (kind === 'end' || kind === 'install' || !this.autoBtn.offsetParent) return;
+    this.autoNote.hidden = false;
+    clearTimeout(this.autoNoteTimer);
+    this.autoNoteTimer = setTimeout(() => document.addEventListener('pointerdown', this.onAutoNoteDismiss, { capture: true }), 0);
+  }
+
+  hideAutoNote() {
+    clearTimeout(this.autoNoteTimer);
+    this.autoNote.hidden = true;
+    document.removeEventListener('pointerdown', this.onAutoNoteDismiss, { capture: true });
   }
 
   syncAutoplay() {
@@ -763,6 +784,7 @@ export class Tour {
   destroy() {
     this.token.cancelled = true;
     this.hideNextHint();
+    this.hideAutoNote();
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('keydown', this.onInteract, { capture: true });
     clearTimeout(this.autoTimer);
