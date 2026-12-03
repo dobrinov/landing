@@ -170,7 +170,7 @@
   box-shadow: 0 1px 2px rgba(24, 24, 27, .04);
   transition: background-color .3s ease, border-color .3s ease;
 }
-.lt-screen-host { position: absolute; inset: 0; transition: filter .5s ease, opacity .5s ease; }
+.lt-screen-host { position: absolute; inset: 0; isolation: isolate; transition: filter .5s ease, opacity .5s ease; } /* the screen's own z-indexes never reach the notes, cursor or controls */
 .lt-root[data-kind='intro'] .lt-screen-host { filter: blur(10px); opacity: .08; }
 .lt-screen { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
 .lt-screen.lt-instant, .lt-screen.lt-instant * { transition: none !important; animation: none !important; }
