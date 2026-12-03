@@ -4,10 +4,13 @@ Full-screen guided product tours, built from fake screens you script in code. On
 
 No dependencies and no build step: one ES module and one stylesheet. The stylesheet loads Inter, Inter Tight and JetBrains Mono from Google Fonts; remove that `@import` at the top of `landing.css` to self-host them or use your own.
 
+See it at https://dobrinov.github.io/tools/landing/: Landing's own page is a Landing tour, like every tool page on dobrinov.github.io/tools. Those pages, Landing's included, live in the [dobrinov.github.io](https://github.com/dobrinov/dobrinov.github.io) repository under `public/tools/<tool>/`, and load a copy of `src/` from `public/tools/_landing/`.
+
 ```sh
-npm run dev    # http://localhost:4321, Landing's own landing page
 npm test       # navigation tests (Node 20+)
 ```
+
+To try a change in a real tour: in a checkout of dobrinov.github.io next to this one, run `scripts/sync-landing.sh` to copy `src/` over, then `npx serve public` and open `/tools/landing/` or any other tool.
 
 ## A tour in one file
 
