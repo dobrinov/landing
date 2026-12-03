@@ -38,6 +38,24 @@ export function tour(target, options) {
 // steps that only change the screen, with nothing to watch
 const SETUP_OPS = new Set(['set', 'show', 'hide', 'call']);
 
+// What a note points at. An element with a visible box (a background, a border, a shadow: a button,
+// a bar, a card) is aimed at as a whole. A bare row of text, such as a terminal line, is as wide as its
+// parent but only the words show, so the note aims at the words instead of the row's empty middle.
+function contentRect(el) {
+  const box = el.getBoundingClientRect();
+  if (typeof document.createRange !== 'function' || !el.firstChild) return box;
+  const cs = getComputedStyle(el);
+  const painted = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none'
+    || cs.boxShadow !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(cs['border' + k + 'Width']) > 0);
+  if (painted || box.height > 48) return box; // only a single line of text
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const c = range.getBoundingClientRect();
+  if (!c.width || c.width >= box.width * .6) return box;
+  const left = Math.max(box.left, c.left), right = Math.min(box.right, c.right);
+  return right - left < 4 ? box : { left, top: box.top, width: right - left, height: box.height };
+}
+
 export class Tour {
   constructor(target, options = {}) {
     this.target = typeof target === 'string' ? document.querySelector(target) : target;
@@ -524,7 +542,7 @@ export class Tour {
   placeNote({ el, sel, place }) {
     const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
     const anchor = sel && this.screen ? this.screen.querySelector(sel) || this.root.querySelector(sel) : null;
-    const a = !narrow && anchor && anchor.getClientRects().length ? anchor.getBoundingClientRect() : null;
+    const a = !narrow && anchor && anchor.getClientRects().length ? contentRect(anchor) : null;
     el.classList.toggle('is-docked', !a); // phones, or nothing to point at: it docks to the bottom
     if (!a) { delete el.dataset.side; return; }
     const st = this.stage.getBoundingClientRect();

@@ -81,7 +81,7 @@ Moving around (keys work while focus is in the tour, or nowhere in particular an
 | `set(sel, props)` | changes elements: `{ text, attrs, style, vars, add, remove, toggle }` |
 | `show(sel)`, `hide(sel)` | toggles `hidden` |
 | `drag(sel, props)` | presses, applies `props` while the cursor follows, lets go |
-| `note(sel, text)` or `note(sel, { title, body, place })` | a coachmark next to `sel`, with an arrow, on the side with room (`place` picks one when it fits). It stays put until the slide ends or `unnote()`. Point it at something on screen; take it down before scrolling what it points at. It may also point at the tour's own controls (`.lt-dots`, `.lt-label`, `.lt-arrow-next`, `.lt-theme`; `ring: true` rings them); where that control is hidden, as the dots and arrows are on phones, the note is skipped |
+| `note(sel, text)` or `note(sel, { title, body, place })` | a coachmark next to `sel`, with an arrow, on the side with room (`place` picks one when it fits). It stays put until the slide ends or `unnote()`. A bare line of text (no background or border, such as a terminal line) is aimed at its words, not the middle of its row. Point it at something on screen; take it down before scrolling what it points at. It may also point at the tour's own controls (`.lt-dots`, `.lt-label`, `.lt-arrow-next`, `.lt-theme`; `ring: true` rings them); where that control is hidden, as the dots and arrows are on phones, the note is skipped |
 | `unnote()` | takes this slide's notes down |
 | `zoom(sel, { max, pad })` | brings part of the screen up to fill the stage, for the rest of the slide; `zoom(null)` shows it all again |
 | `toast(text)` | a short message at the bottom of the stage |

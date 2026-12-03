@@ -97,14 +97,14 @@ export function browser(o, children) {
     h('div', { class: 'lk-browser-page' }, children));
 }
 
-// A terminal window, dark in every theme. o: { title, id, class }
+// A terminal window, dark in every theme. o: { title, id, class, hidden }
 // Fill it with ui.termInput (a prompt and what is typed) and ui.termLine (output):
 //   ui.terminal({ title: 'zsh · ~/code' }, [ui.termInput('', { id: 'cmd' }), ui.termLine('Done', { tone: 'ok', id: 'out', hidden: true })])
 // then s.type('#cmd', 'npm test').show('#out').
 export function terminal(o, children) {
   if (Array.isArray(o)) { children = o; o = {}; }
   o = opt(o);
-  return h('div', { class: cls('lk-window lk-terminal', o.class), id: o.id },
+  return h('div', { class: cls('lk-window lk-terminal', o.class), id: o.id, hidden: o.hidden },
     h('div', { class: 'lk-terminal-bar' }, h('span', { class: 'lk-dots' }, h('i'), h('i'), h('i')), h('span', { class: 'lk-terminal-title' }, o.title || 'Terminal'), h('span', { class: 'lk-dots-pad' })),
     h('div', { class: 'lk-terminal-body lk-region', id: o.bodyId }, children));
 }
