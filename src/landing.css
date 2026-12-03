@@ -180,17 +180,13 @@
 .lt-screen.lt-instant, .lt-screen.lt-instant * { transition: none !important; animation: none !important; }
 
 /* spotlight */
-.lt-screen .lk-region { transition: opacity .4s ease, box-shadow .3s ease; }
+.lt-screen .lk-region { transition: opacity .4s ease; }
 .lt-spot .lk-region:not(.lt-lit):not(:has(.lt-lit)) { opacity: .28; }
 .lt-spot .lt-lit .lk-region:not(.lt-lit) { opacity: 1; }
-.lt-spot .lt-lit { box-shadow: inset 0 0 0 2px var(--lt-text); border-radius: 6px; z-index: 1; }
-/* a lit pane reaches the stage's rounded corners, where a ring would be cut off; the dimming around it is enough */
-.lt-spot .lk-pane.lt-lit { box-shadow: none; border-radius: 0; }
+/* no ring around what is lit: the dimming around it is enough */
+.lt-spot .lt-lit { z-index: 1; }
 /* lit blocks rise above their dimmed neighbours; kit parts that are absolutely placed keep their own position */
 :where(.lt-spot .lt-lit) { position: relative; }
-.lt-spot .lk-bar.lt-lit, .lt-spot .lk-button.lt-lit, .lt-spot .lk-node.lt-lit, .lt-spot .lk-prompt.lt-lit {
-  box-shadow: 0 0 0 2px var(--lt-surface), 0 0 0 4px var(--lt-text);
-}
 
 /* intro */
 .lt-intro {
