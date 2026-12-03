@@ -61,6 +61,9 @@ export function icon(name) {
     share: '<path d="M8 2v8M5 5l3-3 3 3M3 9v4h10V9" stroke-linecap="round" stroke-linejoin="round"/>',
     download: '<path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10" stroke-linecap="round" stroke-linejoin="round"/>',
     lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
+    back: '<path d="M10 3.5L5.5 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    forward: '<path d="M6 3.5L10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    reload: '<path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" stroke-linecap="round" stroke-linejoin="round"/>',
     code: '<path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/>',
   };
   return svg(`<svg class="lk-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${paths[name] || ''}</svg>`);
@@ -77,14 +80,51 @@ export function window_(o, children) {
   return h('div', { class: cls('lk-window', o.class), id: o.id }, children);
 }
 
+// A browser window: traffic lights, back/forward/reload and the address. o: { url, tab, nav, bar }
+// tab: 'Title' adds a tab strip; nav: false drops the arrows; bar: false shows the page alone.
+// Add the class is-bare (s.set('#app', { add: 'is-bare' })) to hide the bar for part of a tour.
 export function browser(o, children) {
   if (Array.isArray(o)) { children = o; o = {}; }
   o = opt(o);
-  return h('div', { class: cls('lk-window lk-browser', o.class), id: o.id },
+  const dots = () => h('span', { class: 'lk-dots' }, h('i'), h('i'), h('i'));
+  return h('div', { class: cls('lk-window lk-browser', o.bar === false && 'is-bare', o.tab && 'has-tab', o.class), id: o.id },
+    o.tab ? h('div', { class: 'lk-browser-tabs' }, dots(), h('span', { class: 'lk-browser-tab' }, o.favicon ? icon(o.favicon) : null, h('span', { class: 'lk-browser-tab-text' }, o.tab))) : null,
     h('div', { class: 'lk-browser-bar lk-region' },
-      h('span', { class: 'lk-browser-dots' }, h('i'), h('i'), h('i')),
-      h('span', { class: 'lk-browser-url' }, icon('lock'), h('span', { class: 'lk-browser-url-text' }, o.url || 'example.com'))),
+      o.tab ? null : dots(),
+      o.nav === false ? null : h('span', { class: 'lk-browser-nav' }, icon('back'), icon('forward'), icon('reload')),
+      h('span', { class: 'lk-browser-url' }, icon('lock'), h('span', { class: 'lk-browser-url-text' }, o.url || 'example.com')),
+      o.nav === false ? null : h('span', { class: 'lk-browser-nav is-end' })),
     h('div', { class: 'lk-browser-page' }, children));
+}
+
+// A terminal window, dark in every theme. o: { title, id, class }
+// Fill it with ui.termInput (a prompt and what is typed) and ui.termLine (output):
+//   ui.terminal({ title: 'zsh · ~/code' }, [ui.termInput('', { id: 'cmd' }), ui.termLine('Done', { tone: 'ok', id: 'out', hidden: true })])
+// then s.type('#cmd', 'npm test').show('#out').
+export function terminal(o, children) {
+  if (Array.isArray(o)) { children = o; o = {}; }
+  o = opt(o);
+  return h('div', { class: cls('lk-window lk-terminal', o.class), id: o.id },
+    h('div', { class: 'lk-terminal-bar' }, h('span', { class: 'lk-dots' }, h('i'), h('i'), h('i')), h('span', { class: 'lk-terminal-title' }, o.title || 'Terminal'), h('span', { class: 'lk-dots-pad' })),
+    h('div', { class: 'lk-terminal-body lk-region', id: o.bodyId }, children));
+}
+
+// A command line: the prompt sign and the text. The id goes on the text, so s.type() can fill it.
+// o: { prompt = '$', id, caret: true } — caret leaves a block cursor after the text.
+export function termInput(textValue, o) {
+  o = opt(o);
+  return h('div', { class: cls('lk-term-line lk-term-input', o.class), hidden: o.hidden },
+    h('span', { class: 'lk-term-prompt' }, o.prompt ?? '$'),
+    h('span', { class: 'lk-term-cmd', id: o.id }, textValue || ''),
+    o.caret === false ? null : h('i', { class: 'lk-term-caret' }));
+}
+
+// A line of output. o: { tone: 'muted' | 'ok' | 'err' | 'warn' | 'accent', mark, id, hidden }
+// mark is a sign in the margin, such as '✓' or '◇'.
+export function termLine(textValue, o) {
+  o = opt(o);
+  return h('div', { class: cls('lk-term-line', o.tone && 'is-' + o.tone, o.class), id: o.id, hidden: o.hidden },
+    o.mark ? h('span', { class: 'lk-term-mark' }, o.mark) : null, h('span', null, textValue));
 }
 
 export function split(left, right, o) {
@@ -424,7 +464,7 @@ export function stat(label, value, o) {
 
 export const ui = {
   h, svg, icon,
-  window: window_, browser, split, pane,
+  window: window_, browser, terminal, termInput, termLine, split, pane,
   toolbar, spacer, title, button, segmented, badge, text, row, col, field, prompt,
   sidebar, list, table,
   timeline, track, bar, milestone,

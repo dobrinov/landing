@@ -403,6 +403,7 @@ export class Tour {
         return changed;
       },
       unnote: () => this.clearNotes(),
+      typingKeys: !!this.o.typingKeys,
       mac: this.o.platform ? this.o.platform === 'mac' : typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || ''),
       keys: {
         combo: (caps, label) => {

@@ -8,7 +8,9 @@ export class Script {
   // Moves the ghost cursor to the middle of the first element that matches.
   move(sel, o) { this.ops.push({ op: 'move', sel, o: o || {} }); return this; }
   click(sel, o) { this.ops.push({ op: 'click', sel, o: o || {} }); return this; }
-  // Types into an element. The keys show on screen as they are typed; { keys: false } hides them.
+  // Types into an element. The text appears where it is typed; { keys: true } also shows it in the
+  // key display at the bottom (the tour option typingKeys turns that on for every type step).
+  // Leave it off when the typed text is readable on screen; use key() for shortcuts.
   type(sel, text, o) { this.ops.push({ op: 'type', sel, text: String(text), o: o || {} }); return this; }
   // Presses a key or a shortcut and shows it on screen, big enough to read:
   // key('Mod+K', { label: 'Search', sel, props }). Mod is ⌘ on a Mac and Ctrl elsewhere.
@@ -90,7 +92,7 @@ export function applyProps(els, props) {
   }
 }
 
-// ctx: { screen, stage, cursor: { moveTo(x, y), press(), release(), hide() }, toast(text, ms), keys, mac, afterStep(step), tour }
+// ctx: { screen, stage, cursor: { moveTo(x, y), press(), release(), hide() }, toast(text, ms), keys, typingKeys, mac, afterStep(step), tour }
 export async function play(ops, ctx, { instant = false, replay = instant, token } = {}) {
   const $ = (sel) => (typeof sel === 'string' ? ctx.screen.querySelector(sel) : sel);
   const $$ = (sel) => (typeof sel === 'string' ? [...ctx.screen.querySelectorAll(sel)] : [].concat(sel).filter(Boolean));
@@ -126,7 +128,7 @@ export async function play(ops, ctx, { instant = false, replay = instant, token 
         if (!el) break;
         if (instant) { el.textContent = step.text; break; }
         await moveTo(el, step.o);
-        const keys = step.o.keys !== false && ctx.keys;
+        const keys = (step.o.keys ?? ctx.typingKeys ?? false) && ctx.keys;
         el.textContent = '';
         el.classList.add('lk-typing');
         for (const ch of step.text) {

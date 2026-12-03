@@ -73,7 +73,8 @@ Moving around (keys work while focus is in the tour, or nowhere in particular an
 | `wait(ms)` | pauses |
 | `move(sel)` | moves the ghost cursor to an element |
 | `click(sel, { props })` | moves, presses, optionally changes the element |
-| `type(sel, text, { speed })` | types into an element |
+| `type(sel, text, { speed, keys })` | types into an element. The text shows where it is typed; `keys: true` also shows it in the key display, which is off by default because it repeats what is already on screen |
+| `key(combo, { label, sel, props })` | presses a shortcut such as `'Mod+K'` and shows the keys, big enough to read: for keys whose effect isn't visible as text |
 | `set(sel, props)` | changes elements: `{ text, attrs, style, vars, add, remove, toggle }` |
 | `show(sel)`, `hide(sel)` | toggles `hidden` |
 | `drag(sel, props)` | presses, applies `props` while the cursor follows, lets go |
@@ -89,7 +90,17 @@ A slide can offer one thing to try with `action: { label, done, run }`: a button
 
 ## The screen kit
 
-`ui.window`, `ui.browser`, `ui.split`, `ui.pane`, `ui.toolbar`, `ui.spacer`, `ui.title`, `ui.button`, `ui.segmented`, `ui.badge`, `ui.text`, `ui.row`, `ui.col`, `ui.field`, `ui.prompt`, `ui.sidebar`, `ui.list`, `ui.table`, `ui.timeline`, `ui.track`, `ui.bar`, `ui.milestone`, `ui.board`, `ui.node`, `ui.edge`, `ui.pin`, `ui.popover`, `ui.code`, plus `ui.h(tag, props, …children)` for anything else.
+`ui.window`, `ui.browser`, `ui.terminal`, `ui.termInput`, `ui.termLine`, `ui.split`, `ui.pane`, `ui.toolbar`, `ui.spacer`, `ui.title`, `ui.button`, `ui.segmented`, `ui.badge`, `ui.text`, `ui.row`, `ui.col`, `ui.field`, `ui.prompt`, `ui.sidebar`, `ui.list`, `ui.table`, `ui.timeline`, `ui.track`, `ui.bar`, `ui.milestone`, `ui.board`, `ui.node`, `ui.edge`, `ui.pin`, `ui.popover`, `ui.code`, plus `ui.h(tag, props, …children)` for anything else.
+
+Frames: pick the one the product really runs in. Don't put a terminal inside a browser.
+
+| element | what it is |
+| --- | --- |
+| `ui.window(children)` | a plain app window that fills its box |
+| `ui.browser({ url, tab, nav, bar }, children)` | traffic lights, back/forward/reload and the address. `tab: 'Title'` adds a tab strip, `nav: false` drops the arrows, `bar: false` shows the page alone; the class `is-bare` hides the bar for part of a tour |
+| `ui.terminal({ title }, lines)` | a terminal, dark in every theme |
+| `ui.termInput(text, { id, prompt = '$' })` | a command line with a block cursor; the `id` goes on the text, so `s.type('#id', 'npm test')` fills it |
+| `ui.termLine(text, { tone, mark, id, hidden })` | output: `tone` is `muted`, `ok`, `err`, `warn` or `accent`; `mark` is a sign in the margin such as `✓` |
 
 To make a fake look real, use real sizes and real content, not grey bars:
 
@@ -115,6 +126,7 @@ Tones: `gray`, `blue`, `teal`, `green`, `amber`, `red`, `purple`. Timeline posit
 | `intro`, `end` | | the first and last slides |
 | `autoplay` | `true` | the tour plays by itself: the intro starts it after a moment, and each slide moves on by itself once it has shown everything (with a short countdown under “Next”). Anything the visitor does, a click, a key, a scroll or a swipe, turns it off; the play button next to the dots turns it back on |
 | `autoplayDelay` | `2600` | ms to wait on a finished slide before autoplay moves on |
+| `typingKeys` | `false` | show what `type()` steps type in the key display too |
 | `history` | `'push'` | `'push'`, `'replace'` or `false` |
 | `keyboard` | `true` | listen to keys on the whole window |
 | `fill` | `'viewport'` | `'container'` to fill the target element instead of the screen |
