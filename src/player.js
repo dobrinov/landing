@@ -1,6 +1,7 @@
 import { h, svg, icon, fitScaledIn } from './ui.js';
-import { record, play, applyProps, Cancelled } from './script.js';
+import { record, play, applyProps, Cancelled, SETUP_OPS } from './script.js';
 import { renderPage } from './page.js';
+import { placeNote, keyDisplay, noteEl, CURSOR } from './overlay.js';
 import { clamp, keyToIndex, createWheelGate, swipeDirection, uniqueIds, indexFromHash, pickTheme } from './nav.js';
 
 const CHEVRON_L = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -11,8 +12,8 @@ const MOON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
 const MOUSE = '<svg viewBox="0 0 16 24" width="16" height="24" aria-hidden="true"><rect x="1" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path class="lt-wheel" d="M8 6v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const PLAY = '<svg class="lt-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg>';
 const PAUSE = '<svg class="lt-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4" y="3.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="9.4" y="3.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg>';
+const PAGE = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="1.75" width="10" height="12.5" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.75 5.5h4.5M5.75 8h4.5M5.75 10.5h2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const EXTERNAL = '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M5 3h6v6M11 3L4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CURSOR = '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path d="M3 2l15 7.5-6.4 1.6L8.6 17.5z"/></svg>';
 export const LANDING_MARK = '<svg viewBox="0 0 64 64" width="18" height="18" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#10141d"/><circle cx="17" cy="18.5" r="5.5" fill="#4a6cff"/><circle cx="26.5" cy="30" r="5.5" fill="#2a9ba3"/><rect x="31" y="38.5" width="21" height="8.5" rx="4.25" fill="#45c75b"/></svg>';
 
 const CHIP_COLORS = ['#4a6cff', '#2a9ba3', '#45c75b', '#d97706', '#a855f7', '#e11d48', '#0ea5e9', '#71717a'];
@@ -37,26 +38,7 @@ export function tour(target, options) {
   return new Tour(target, options);
 }
 
-// steps that only change the screen, with nothing to watch
-const SETUP_OPS = new Set(['set', 'show', 'hide', 'call']);
 
-// What a note points at. An element with a visible box (a background, a border, a shadow: a button,
-// a bar, a card) is aimed at as a whole. A bare row of text, such as a terminal line, is as wide as its
-// parent but only the words show, so the note aims at the words instead of the row's empty middle.
-function contentRect(el) {
-  const box = el.getBoundingClientRect();
-  if (typeof document.createRange !== 'function' || !el.firstChild) return box;
-  const cs = getComputedStyle(el);
-  const painted = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none'
-    || cs.boxShadow !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(cs['border' + k + 'Width']) > 0);
-  if (painted || box.height > 48) return box; // only a single line of text
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  const c = range.getBoundingClientRect();
-  if (!c.width || c.width >= box.width * .6) return box;
-  const left = Math.max(box.left, c.left), right = Math.min(box.right, c.right);
-  return right - left < 4 ? box : { left, top: box.top, width: right - left, height: box.height };
-}
 
 export class Tour {
   constructor(target, options = {}) {
@@ -187,7 +169,9 @@ export class Tour {
           logo, h('span', { class: 'lt-name' }, p.name || '')),
         h('div', { class: 'lt-label-wrap' }, this.labelBtn, this.menu)),
       h('div', { class: 'lt-nav-mid' }, h('nav', { class: 'lt-dots', 'aria-label': 'Slides' }, this.dots), this.autoBtn),
-      h('div', { class: 'lt-actions' }, this.themeBtn, this.ctaBtn));
+      h('div', { class: 'lt-actions' },
+        this.pageParam ? h('a', { class: 'lt-page-link', href: this.pageHref(), title: 'View as one page', 'aria-label': 'View as one page' }, svg(PAGE), h('span', null, 'View as one page')) : null,
+        this.themeBtn, this.ctaBtn));
 
     // stage
     this.screenHost = h('div', { class: 'lt-screen-host' });
@@ -219,6 +203,7 @@ export class Tour {
     this.toastEl = h('div', { class: 'lt-toast', role: 'status' });
     // keys the ghost presses or types, shown large like a screencast's key display
     this.keysEl = h('div', { class: 'lt-keys', 'aria-hidden': 'true' });
+    this.keys = keyDisplay(this.keysEl);
     this.cursorEl = h('div', { class: 'lt-cursor', 'aria-hidden': 'true' }, svg(CURSOR));
     // when a slide has shown everything: “Next: <slide>”, beside the next arrow
     this.nextHint = h('button', { type: 'button', class: 'lt-next-hint', inert: true, on: { click: () => this.next() } },
@@ -468,25 +453,7 @@ export class Tour {
       unnote: () => this.clearNotes(),
       typingKeys: !!this.o.typingKeys,
       mac: this.o.platform ? this.o.platform === 'mac' : typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || ''),
-      keys: {
-        combo: (caps, label) => {
-          clearTimeout(this.keysTimer);
-          this.keysEl.replaceChildren(...caps.map((c, k) => h('kbd', { class: c.length > 1 ? 'is-wide' : null, style: { '--k': k } }, c)),
-            label ? h('span', { class: 'lt-keys-label' }, label) : '');
-          this.keysEl.classList.remove('is-typing');
-          this.keysEl.classList.add('is-shown');
-        },
-        typing: (text) => {
-          clearTimeout(this.keysTimer);
-          const shown = text.length > 40 ? '…' + text.slice(-39) : text;
-          this.keysEl.replaceChildren(h('span', { class: 'lt-keys-text' }, shown));
-          this.keysEl.classList.add('is-shown', 'is-typing');
-        },
-        hide: (ms = 0) => {
-          clearTimeout(this.keysTimer);
-          this.keysTimer = setTimeout(() => this.keysEl.classList.remove('is-shown'), ms);
-        },
-      },
+      keys: this.keys,
     };
   }
 
@@ -496,8 +463,7 @@ export class Tour {
     const s = slides[n];
     this.cursorEl.classList.remove('is-shown', 'is-down');
     this.hideToast();
-    clearTimeout(this.keysTimer);
-    this.keysEl.classList.remove('is-shown');
+    this.keys.reset();
     this.clearNotes();
     const from = this.zoomed || 'none'; // where the last slide left the zoom
     const make = this.o.screen;
@@ -561,10 +527,7 @@ export class Tour {
     // a note about the tour's own controls is skipped where that control is not shown (the dots and arrows on phones)
     const own = sel && !(this.screen && this.screen.querySelector(sel)) ? this.root.querySelector(sel) : null;
     if (own && !own.getClientRects().length) return false;
-    const el = h('div', { class: 'lt-note', role: 'note' },
-      h('i', { class: 'lt-note-arrow', 'aria-hidden': 'true' }),
-      o.title ? h('strong', { class: 'lt-note-title' }, o.title) : null,
-      o.body ? h('span', { class: 'lt-note-body' }, o.body) : null);
+    const el = noteEl(o);
     const n = { el, sel, place: o.place };
     // ring: true also rings what the note points at, until the note goes
     if (o.ring) {
@@ -587,35 +550,9 @@ export class Tour {
   placeNote({ el, sel, place }) {
     const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
     const anchor = sel && this.screen ? this.screen.querySelector(sel) || this.root.querySelector(sel) : null;
-    const a = !narrow && anchor && anchor.getClientRects().length ? contentRect(anchor) : null;
-    el.classList.toggle('is-docked', !a); // phones, or nothing to point at: it docks to the bottom
-    if (!a) { delete el.dataset.side; return; }
-    const st = this.stage.getBoundingClientRect();
-    const r = { l: a.left - st.left, t: a.top - st.top, w: a.width, h: a.height };
-    const W = st.width, H = st.height, cw = el.offsetWidth, ch = el.offsetHeight, m = 16, gap = 14;
-    const fits = {
-      right: W - (r.l + r.w) - gap - m >= cw,
-      left: r.l - gap - m >= cw,
-      bottom: H - (r.t + r.h) - gap - m >= ch,
-      top: r.t - gap - m >= ch,
-    };
-    const order = ['bottom', 'right', 'left', 'top'];
-    if (place && fits[place]) order.unshift(place);
-    const side = order.find((k) => fits[k]) || 'inside';
-    const cx = (v) => Math.max(m, Math.min(W - cw - m, v));
-    const cy = (v) => Math.max(m, Math.min(H - ch - m, v));
-    let x, y;
-    if (side === 'right') { x = r.l + r.w + gap; y = cy(r.t + r.h / 2 - ch / 2); }
-    else if (side === 'left') { x = r.l - gap - cw; y = cy(r.t + r.h / 2 - ch / 2); }
-    else if (side === 'bottom') { x = cx(r.l + r.w / 2 - cw / 2); y = r.t + r.h + gap; }
-    else if (side === 'top') { x = cx(r.l + r.w / 2 - cw / 2); y = r.t - gap - ch; }
-    else { x = cx(r.l + 24); y = cy(r.t + r.h - ch - 24); } // the anchor fills the stage: sit inside it
-    el.dataset.side = side;
-    el.style.setProperty('--cx', Math.round(x) + 'px');
-    el.style.setProperty('--cy', Math.round(y) + 'px');
-    el.style.setProperty('--ax', Math.round(Math.max(18, Math.min(cw - 18, r.l + r.w / 2 - x))) + 'px');
-    el.style.setProperty('--ay', Math.round(Math.max(18, Math.min(ch - 18, r.t + r.h / 2 - y))) + 'px');
+    placeNote(this.stage, el, !narrow && anchor && anchor.getClientRects().length ? anchor : null, place);
   }
+
 
   showNextHint(n) {
     const next = this.slides[n + 1];
@@ -829,7 +766,7 @@ export class Tour {
     window.removeEventListener('keydown', this.onKey);
     window.removeEventListener('keydown', this.onInteract, { capture: true });
     clearTimeout(this.autoTimer);
-    clearTimeout(this.keysTimer);
+    this.keys.reset();
     window.removeEventListener('popstate', this.onPop);
     document.removeEventListener('click', this.onDocClick);
     if (this.resizeObs) this.resizeObs.disconnect();

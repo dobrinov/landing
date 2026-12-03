@@ -49,6 +49,9 @@ export function record(build) {
 
 export class Cancelled extends Error {}
 
+// steps that only change the screen, with nothing to watch
+export const SETUP_OPS = new Set(['set', 'show', 'hide', 'call']);
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const KEY_NAMES = {
