@@ -33,14 +33,18 @@ tour('#app', {
   product: { name: 'Roadmap', logo: '<svg …>' },
   themes: ['light', 'dark'],          // only the themes your product really has
   screen,
-  cta: { label: 'Install' },          // the top-right button; jumps to the last slide
+  cta: { label: 'Install' },          // the top-right button; jumps to the Install slide
   intro: { badge: 'Gantt charts · Mac and Windows', title: 'Plan your team’s work on one Gantt chart.', body: '…' },
-  end: {
-    name: 'Install', eyebrow: 'Get Roadmap', title: 'Your next plan is two clicks away.',
+  install: {                          // the dark Install slide, after the features: how to get it
+    eyebrow: 'Get Roadmap', title: 'Your next plan is two clicks away.',
     actions: [{ label: 'Download for Mac', note: '.dmg', href: '…' }, { label: 'Download for Windows', note: '.exe', href: '…' }],
-    facts: [{ value: '18 KB', label: 'JavaScript, gzipped' }],  // optional: size, technology, support
     steps: [{ title: 'Open the installer', body: '…' }, { title: 'Start a plan', body: '…' }],
     live: { label: 'Try the live app', href: '…' },   // optional, and only ever after the tour
+  },
+  end: {                              // the last slide: what it is, in a few facts, and where to go next
+    title: 'One chart, in a file you own.',
+    facts: [{ value: '18 KB', label: 'JavaScript, gzipped' }],  // size, technology, support
+    links: [{ label: 'GitHub', href: '…' }],
   },
 })
   .slide({ name: 'Drag', title: 'Drag a bar to move dates', body: 'Grab a phase and drop it in its new week.', focus: '#mobile' },
@@ -63,7 +67,9 @@ where `roadmap.tour.js` has `export default (el) => tour(el, { … }).slide(…)
 
 - **Intro**: the headline over the blurred screen and “Show me around”. Set `intro.chips: true` to add a chip per feature slide that jumps to it.
 - **Feature slides**: one per `.slide()`. The `focus` selector stays lit and the rest dims. There is no fixed explainer card: the steps show what the slide is about, and where words help, a step puts up a coachmark with `note()`. A slide can have none, one or several, each appearing at the moment it makes sense. `title` and `body` are read out to screen readers. `delay` (ms, default 380) is the beat before the first step. `zoom: sel` (or a list) shows only that part of the screen, brought up to fill the stage (at most 1.8×, or `zoomMax`), so the slide is about one thing; the camera moves between slides. On phones notes dock to the bottom, latest only.
-- **End**: always dark. One headline, your actions, a few first steps and “Replay the tour”.
+- **Install** (`install`): dark. One headline, your actions (downloads, a command, “Open the app”) and a few first steps. Its id is `install`, so `#install` always opens it; `aliases: ['get-roadmap']` keeps older links working. The top-right button and the intro’s second button go here.
+- **At a glance** (`end`): the last slide, light, over the blurred product. A headline, the facts (size, technology, support), a footnote, your links, “Read it as one page” and “Replay the tour”. Without `install`, the last slide is the dark box and holds everything.
+- **One page**: the same tour as a plain page that scrolls, at the same URL with `?page`, for visitors who would rather read. The intro is the hero, each slide a section with its title, its text and a still of the screen as that slide leaves it, then Install and At a glance. Nothing is written twice: it is built from the same definition. `page: false` turns it off.
 
 Moving around (keys work while focus is in the tour, or nowhere in particular and the tour is on screen): arrow keys, Page Up/Down, Space and Shift+Space, Home and End, number keys 1–9, the scroll wheel (one gesture moves one slide), swiping on phones, the side arrows, the dots, the slide menu behind the slide label, and the intro chips when they are on. Every slide has its own URL (`#drag`), and the browser’s Back button goes to the previous slide.
 
@@ -84,6 +90,7 @@ Moving around (keys work while focus is in the tour, or nowhere in particular an
 | `note(sel, text)` or `note(sel, { title, body, place })` | a coachmark next to `sel`, with an arrow, on the side with room (`place` picks one when it fits). It stays put until the slide ends or `unnote()`. A bare line of text (no background or border, such as a terminal line) is aimed at its words, not the middle of its row. Point it at something on screen; take it down before scrolling what it points at. It may also point at the tour's own controls (`.lt-dots`, `.lt-label`, `.lt-arrow-next`, `.lt-theme`; `ring: true` rings them); where that control is hidden, as the dots and arrows are on phones, the note is skipped |
 | `unnote()` | takes this slide's notes down |
 | `zoom(sel, { max, pad })` | brings part of the screen up to fill the stage, for the rest of the slide; `zoom(null)` shows it all again |
+| `drag(sel, props, { on })` | with `on: sel2`, the cursor drags `sel` but the change goes to `sel2`, for a handle whose position its parent holds (`ui.compare`) |
 | `toast(text)` | a short message at the bottom of the stage |
 | `call(fn)` | your own step; gets `{ screen, stage, $, $$, tour, instant, replay }`. `replay` is true while an earlier slide is rebuilt; `instant` is also true under reduced motion |
 
@@ -93,7 +100,7 @@ A slide can offer one thing to try with `action: { label, done, run }`: a button
 
 ## The screen kit
 
-`ui.window`, `ui.browser`, `ui.terminal`, `ui.termInput`, `ui.termLine`, `ui.split`, `ui.pane`, `ui.toolbar`, `ui.spacer`, `ui.title`, `ui.button`, `ui.segmented`, `ui.badge`, `ui.text`, `ui.row`, `ui.col`, `ui.field`, `ui.prompt`, `ui.sidebar`, `ui.list`, `ui.table`, `ui.timeline`, `ui.track`, `ui.bar`, `ui.milestone`, `ui.board`, `ui.node`, `ui.edge`, `ui.pin`, `ui.popover`, `ui.code`, plus `ui.h(tag, props, …children)` for anything else.
+`ui.window`, `ui.browser`, `ui.terminal`, `ui.termInput`, `ui.termLine`, `ui.split`, `ui.pane`, `ui.toolbar`, `ui.spacer`, `ui.title`, `ui.button`, `ui.segmented`, `ui.badge`, `ui.text`, `ui.row`, `ui.col`, `ui.field`, `ui.prompt`, `ui.sidebar`, `ui.list`, `ui.table`, `ui.timeline`, `ui.track`, `ui.bar`, `ui.milestone`, `ui.board`, `ui.node`, `ui.edge`, `ui.pin`, `ui.popover`, `ui.code`, `ui.compare`, plus `ui.h(tag, props, …children)` for anything else.
 
 Frames: pick the one the product really runs in. Don't put a terminal inside a browser.
 
@@ -112,6 +119,7 @@ To make a fake look real, use real sizes and real content, not grey bars:
 | `ui.scaled(child, { width = 1280, height })` | lays a screen out at full size and shrinks it to fit its box, so text and buttons stay real. Without `height` the screen keeps its width and takes the box's shape |
 | `ui.phone(child, { width = 390, height = 844, time })` | a phone with a status bar and a full-size screen, scaled to its box |
 | `ui.avatar(name, { tone, size, src })`, `ui.avatars(names, { max })` | people: initials on a colour that stays the same per name, or overlapping with “+n” |
+| `ui.compare(before, after, { at = 50, labels })` | two versions of the same thing, one over the other, and a handle to slide between them: `before` shows left of it, `after` right. Visitors drag it or use the arrow keys; a step moves it with `s.drag('#cmp .lk-compare-handle', { vars: { at: 20 } }, { on: '#cmp' })`. A swipe on it never changes the slide |
 | `ui.stat(label, value, { delta, trend })` | a number with its change and a sparkline |
 | `ui.sparkline(values, { tone })`, `ui.chart(values, { labels, highlight })` | a trend line and a small bar chart from your numbers |
 
@@ -126,7 +134,8 @@ Tones: `gray`, `blue`, `teal`, `green`, `amber`, `red`, `purple`. Timeline posit
 | `themes` | `['light']` | the themes your product supports. With two or more, the tour opens in the visitor’s system theme and shows a toggle |
 | `theme` | | force a theme |
 | `cta` | `{ label: 'Get started' }` | the top-right button |
-| `intro`, `end` | | the first and last slides |
+| `intro`, `install`, `end` | | the first slide, the Install slide and the last slide |
+| `page` | `true` | the one-page version at `?page`; `false` for none, `{ param }` for another query parameter |
 | `autoplay` | `true` | the tour plays by itself: the intro starts it after a moment, and each slide moves on by itself once it has shown everything (with a short countdown under “Next”). Anything the visitor does, a click, a key, a scroll or a swipe, turns it off; the play button next to the dots turns it back on |
 | `autoplayDelay` | `2600` | ms to wait on a finished slide before autoplay moves on |
 | `typingKeys` | `false` | show what `type()` steps type in the key display too |

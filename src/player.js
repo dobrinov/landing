@@ -1,5 +1,6 @@
 import { h, svg, icon, fitScaledIn } from './ui.js';
 import { record, play, applyProps, Cancelled } from './script.js';
+import { renderPage } from './page.js';
 import { clamp, keyToIndex, createWheelGate, swipeDirection, uniqueIds, indexFromHash, pickTheme } from './nav.js';
 
 const CHEVRON_L = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -10,6 +11,7 @@ const MOON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
 const MOUSE = '<svg viewBox="0 0 16 24" width="16" height="24" aria-hidden="true"><rect x="1" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path class="lt-wheel" d="M8 6v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const PLAY = '<svg class="lt-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg>';
 const PAUSE = '<svg class="lt-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4" y="3.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="9.4" y="3.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg>';
+const EXTERNAL = '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M5 3h6v6M11 3L4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CURSOR = '<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path d="M3 2l15 7.5-6.4 1.6L8.6 17.5z"/></svg>';
 export const LANDING_MARK = '<svg viewBox="0 0 64 64" width="18" height="18" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#10141d"/><circle cx="17" cy="18.5" r="5.5" fill="#4a6cff"/><circle cx="26.5" cy="30" r="5.5" fill="#2a9ba3"/><rect x="31" y="38.5" width="21" height="8.5" rx="4.25" fill="#45c75b"/></svg>';
 
@@ -81,16 +83,41 @@ export class Tour {
   get slides() {
     if (this._slides) return this._slides;
     const intro = this.o.intro || {};
+    const install = this.o.install;
     const end = this.o.end || {};
     const list = [
       { kind: 'intro', id: intro.id || 'intro', name: intro.name || 'Intro' },
       ...this.features,
-      { kind: 'end', id: end.id, name: end.name || 'Get started' },
-    ];
+      install ? { kind: 'install', id: install.id || 'install', name: install.name || 'Install', aliases: install.aliases } : null,
+      { kind: 'end', id: end.id, name: end.name || (install ? 'At a glance' : 'Get started'), aliases: end.aliases },
+    ].filter(Boolean);
     const ids = uniqueIds(list);
     list.forEach((s, k) => { s.id = ids[k]; });
     this._slides = list;
     return list;
+  }
+
+  // The slide the CTA leads to: Install when there is one, otherwise the end.
+  get convertIndex() {
+    const k = this.slides.findIndex((s) => s.kind === 'install');
+    return k >= 0 ? k : this.slides.length - 1;
+  }
+
+  // A slide from a URL hash: its id, or one of its aliases (old ids, so old links still land).
+  indexFromHash(hash) {
+    const k = indexFromHash(hash, this.slides.map((s) => s.id));
+    if (k >= 0) return k;
+    const id = String(hash || '').replace(/^#/, '');
+    return id ? this.slides.findIndex((s) => (s.aliases || []).includes(id)) : -1;
+  }
+
+  // The plain, scrolling version of this tour: on the same URL with ?page (option `page`, or false for none).
+  get pageParam() { return this.o.page === false ? null : (this.o.page && this.o.page.param) || 'page'; }
+  pageHref() {
+    const u = new URL(location.href);
+    u.hash = '';
+    u.searchParams.set(this.pageParam, '');
+    return u.pathname + u.search.replace(/=$|=(?=&)/g, '');
   }
 
   start() {
@@ -100,7 +127,11 @@ export class Tour {
     this.reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.mount();
     this.bind();
-    const fromHash = this.o.history === false ? -1 : indexFromHash(location.hash, this.slides.map((s) => s.id));
+    if (this.pageParam && typeof location !== 'undefined' && new URLSearchParams(location.search).has(this.pageParam)) {
+      renderPage(this);
+      return this;
+    }
+    const fromHash = this.o.history === false ? -1 : this.indexFromHash(location.hash);
     this.go(fromHash >= 0 ? fromHash : (this.o.startAt ?? 0), { history: 'replace' });
     return this;
   }
@@ -147,7 +178,7 @@ export class Tour {
     }, svg(PLAY), svg(PAUSE), this.autoTip = h('span', { class: 'lt-tip' }));
 
     const cta = o.cta || {};
-    this.ctaBtn = h('button', { type: 'button', class: 'lt-cta', on: { click: () => this.go(slides.length - 1) } },
+    this.ctaBtn = h('button', { type: 'button', class: 'lt-cta', on: { click: () => this.go(this.convertIndex) } },
       cta.icon === false ? null : icon(cta.icon || 'download'), cta.label || 'Get started');
 
     const header = h('header', { class: 'lt-nav' },
@@ -170,7 +201,7 @@ export class Tour {
       }, h('i', { style: { background: f.color || CHIP_COLORS[k % CHIP_COLORS.length] } }), f.name))) : null,
       h('div', { class: 'lt-intro-actions' },
         this.introBtn = h('button', { type: 'button', class: 'lt-btn lt-btn-primary', 'data-lt-keep-auto': '', on: { click: () => this.next() } }, intro.primary || 'Show me around'),
-        intro.secondary === false ? null : h('button', { type: 'button', class: 'lt-btn', on: { click: () => this.go(slides.length - 1) } }, intro.secondary || cta.label || 'Get started')),
+        intro.secondary === false ? null : h('button', { type: 'button', class: 'lt-btn', on: { click: () => this.go(this.convertIndex) } }, intro.secondary || cta.label || 'Get started')),
       h('span', { class: 'lt-scroll-hint' }, svg(MOUSE), h('span', { class: 'lt-hint-fine' }, 'or scroll, or use the arrow keys'), h('span', { class: 'lt-hint-touch' }, 'or swipe')));
 
     // the slide's title and body, for screen readers: on screen the steps and their coachmarks do the explaining
@@ -183,7 +214,8 @@ export class Tour {
     this.notesEl = h('div', { class: 'lt-notes' });
     this.notes = [];
 
-    this.endEl = this.buildEnd();
+    this.installEl = this.o.install ? this.buildEnd(this.o.install, { kind: 'install' }) : null;
+    this.endEl = this.buildEnd(this.o.end || {}, { kind: 'end', light: !!this.o.install });
     this.toastEl = h('div', { class: 'lt-toast', role: 'status' });
     // keys the ghost presses or types, shown large like a screencast's key display
     this.keysEl = h('div', { class: 'lt-keys', 'aria-hidden': 'true' });
@@ -196,7 +228,7 @@ export class Tour {
 
     this.progress = h('div', { class: 'lt-progress', 'aria-hidden': 'true' }, h('i'));
     this.stage = h('main', { class: 'lt-stage' },
-      this.progress, this.screenHost, this.intro, this.notesEl, this.cardAction, this.card, this.endEl, this.toastEl, this.keysEl, this.cursorEl, this.nextHint, this.prevBtn, this.nextBtn);
+      this.progress, this.screenHost, this.intro, this.notesEl, this.cardAction, this.card, this.installEl, this.endEl, this.toastEl, this.keysEl, this.cursorEl, this.nextHint, this.prevBtn, this.nextBtn);
 
     this.root = h('div', {
       class: ['lt-root', o.fill === 'container' ? 'lt-fill-container' : null],
@@ -207,8 +239,10 @@ export class Tour {
     this.setTheme(theme, { store: false });
   }
 
-  buildEnd() {
-    const e = this.o.end || {};
+  // The Install slide and the last slide. Install is the dark box with the actions and first steps;
+  // the last slide, after it, is light: the facts, the links, the page version and Replay.
+  // Without an Install slide the last slide is the dark box and holds everything.
+  buildEnd(e, { kind, light = false }) {
     const actions = (e.actions || []).map((a, k) => {
       const tag = a.href ? 'a' : 'button';
       const props = { class: ['lt-end-action', (a.primary ?? k === 0) ? 'is-primary' : null] };
@@ -220,9 +254,16 @@ export class Tour {
       h('span', { class: 'lt-end-step-no' }, String(k + 1).padStart(2, '0')),
       h('span', { class: 'lt-end-step-title' }, s.title),
       s.body ? h('span', { class: 'lt-end-step-body' }, s.body) : null));
-    const live = e.live ? h('a', { class: 'lt-end-live', href: e.live.href, target: '_blank', rel: 'noopener' }, e.live.label || 'Try the live app', svg('<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M5 3h6v6M11 3L4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')) : null;
-    const badge = this.o.badge === false ? null : h(this.o.badgeHref ? 'a' : 'span', { class: 'lt-made-with', href: this.o.badgeHref || null }, svg(LANDING_MARK), 'Tour made with Landing');
-    return h('section', { class: 'lt-end lt-scrollable', 'aria-label': e.name || 'Get started' },
+    const live = e.live ? h('a', { class: 'lt-end-live', href: e.live.href, target: '_blank', rel: 'noopener' }, e.live.label || 'Try the live app', svg(EXTERNAL)) : null;
+    const last = kind === 'end';
+    const badge = !last || this.o.badge === false ? null : h(this.o.badgeHref ? 'a' : 'span', { class: 'lt-made-with', href: this.o.badgeHref || null }, svg(LANDING_MARK), 'Tour made with Landing');
+    const page = last && this.pageParam && !this.pageMode ? h('a', { class: 'lt-btn lt-btn-sm lt-end-page', href: this.pageHref() }, 'Read it as one page') : null;
+    const replayCls = ['lt-btn lt-btn-sm', light ? null : 'lt-btn-ghost-dark'];
+    // on the page version the tour is a link away; in the tour it starts over
+    const replay = !last ? null : this.pageMode
+      ? h('a', { class: replayCls, href: location.pathname }, 'Take the tour')
+      : h('button', { type: 'button', class: replayCls, on: { click: () => this.go(0) } }, 'Replay the tour');
+    const el = h('section', { class: ['lt-end lt-scrollable', 'lt-' + kind, light ? 'is-light' : null], 'aria-label': e.name || (kind === 'install' ? 'Install' : 'Get started') },
       h('div', { class: 'lt-end-inner' },
         e.eyebrow ? h('span', { class: 'lt-end-eyebrow' }, e.eyebrow) : null,
         h('h2', { class: 'lt-end-title', tabindex: '-1' }, e.title || ''),
@@ -231,11 +272,14 @@ export class Tour {
         e.facts && e.facts.length ? h('dl', { class: 'lt-end-facts' }, e.facts.map((f) => h('div', { class: 'lt-end-fact' },
           h('dt', null, f.value), h('dd', null, f.label)))) : null,
         steps.length ? h('div', { class: 'lt-end-steps' }, steps) : null,
-        h('div', { class: 'lt-end-foot' },
+        last || e.footnote ? h('div', { class: 'lt-end-foot' },
           h('span', { class: 'lt-end-foot-text' }, e.footnote || ''),
-          (e.links || []).map((l) => h('a', { href: l.href, class: 'lt-end-link' }, l.label)),
-          h('button', { type: 'button', class: 'lt-btn lt-btn-sm lt-btn-ghost-dark', on: { click: () => this.go(0) } }, 'Replay the tour')),
+          last ? (e.links || []).map((l) => h('a', { href: l.href, class: 'lt-end-link' }, l.label)) : null,
+          page,
+          replay) : null,
         badge));
+    el.hidden = true;
+    return el;
   }
 
   // ——— Events ———
@@ -271,7 +315,8 @@ export class Tour {
       if (d) this.go(this.i + d);
     };
     this.onTouchStart = (e) => {
-      if (e.touches.length !== 1) { this.touch = null; return; }
+      // one finger, and not on something the visitor drags inside the screen (a compare handle)
+      if (e.touches.length !== 1 || (e.target instanceof Element && e.target.closest('[data-lt-drag]'))) { this.touch = null; return; }
       // read scroll room now: by touchend the browser has already scrolled
       this.touch = [e.touches[0].clientX, e.touches[0].clientY, this.canScroll(e.target, -1), this.canScroll(e.target, 1)];
     };
@@ -303,7 +348,7 @@ export class Tour {
       if (!this.menu.hidden && !this.menu.contains(e.target) && !this.labelBtn.contains(e.target)) this.closeMenu();
     };
     this.onPop = () => {
-      let n = indexFromHash(location.hash, this.slides.map((s) => s.id));
+      let n = this.indexFromHash(location.hash);
       if (n < 0 && !location.hash.replace('#', '')) n = this.o.startAt ?? 0;
       if (n >= 0 && n !== this.i) this.go(n, { history: false });
     };
@@ -396,7 +441,7 @@ export class Tour {
     const a = document.activeElement;
     if (a && a !== document.body && this.root.contains(a) && a.getClientRects().length && !a.closest('[hidden]')) return;
     const kind = this.slides[this.i].kind;
-    const el = kind === 'intro' ? this.intro.querySelector('h1') : kind === 'end' ? this.endEl.querySelector('h2') : this.card;
+    const el = kind === 'intro' ? this.intro.querySelector('h1') : kind === 'end' ? this.endEl.querySelector('h2') : kind === 'install' ? this.installEl.querySelector('h2') : this.card;
     if (el) el.focus({ preventScroll: true });
   }
 
@@ -703,6 +748,8 @@ export class Tour {
     const slides = this.slides;
     const s = slides[this.i];
     this.root.dataset.kind = s.kind;
+    // the dark box: Install, or the last slide when there is no Install slide
+    this.root.toggleAttribute('data-dark', s.kind === 'install' || (s.kind === 'end' && !this.o.install));
     this.label.textContent = String(this.i + 1).padStart(2, '0') + ' · ' + s.name.toUpperCase();
     this.dots.forEach((d, k) => {
       d.classList.toggle('is-current', k === this.i);
@@ -719,12 +766,14 @@ export class Tour {
     this.nextBtn.hidden = this.i === slides.length - 1;
     this.intro.hidden = s.kind !== 'intro';
     this.endEl.hidden = s.kind !== 'end';
+    if (this.installEl) this.installEl.hidden = s.kind !== 'install';
     this.card.hidden = s.kind !== 'feature';
     this.cardAction.hidden = !(s.kind === 'feature' && s.action);
     if (s.kind !== 'feature') this.clearNotes();
     this.screenHost.inert = s.kind !== 'feature';
     if (s.kind === 'feature') this.renderCard();
     if (s.kind === 'end') this.endEl.scrollTop = 0;
+    if (s.kind === 'install') this.installEl.scrollTop = 0;
   }
 
   renderCard() {

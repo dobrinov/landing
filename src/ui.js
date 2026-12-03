@@ -462,6 +462,47 @@ export function stat(label, value, o) {
     o.trend ? sparkline(o.trend, { tone: up ? 'green' : 'red' }) : null);
 }
 
+// Two versions of the same thing, one over the other, with a handle to slide between them:
+// `before` shows left of the handle, `after` right of it. Visitors drag it (or use the arrow keys);
+// a step moves it with s.drag('#id .lk-compare-handle', { vars: { at: 30 } }, { on: '#id' }).
+// o: { at = 50 (percent), labels: ['Before', 'After'], id, class, label }
+export function compare(before, after, o) {
+  o = opt(o);
+  const labels = o.labels || [];
+  const handle = h('span', {
+    class: 'lk-compare-handle', role: 'slider', tabindex: '0', 'aria-label': o.label || 'Slide to compare',
+    'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(o.at ?? 50),
+  }, h('i'));
+  const box = h('div', { class: cls('lk-compare', o.class), id: o.id, 'data-lt-drag': '', style: { '--at': o.at ?? 50 } },
+    h('div', { class: 'lk-compare-pane lk-compare-before' }, before, labels[0] ? h('span', { class: 'lk-compare-label' }, labels[0]) : null),
+    h('div', { class: 'lk-compare-pane lk-compare-after' }, after, labels[1] ? h('span', { class: 'lk-compare-label' }, labels[1]) : null),
+    handle);
+  const setAt = (v) => {
+    v = Math.max(0, Math.min(100, v));
+    box.style.setProperty('--at', v.toFixed(1));
+    handle.setAttribute('aria-valuenow', String(Math.round(v)));
+  };
+  const fromX = (x) => { const r = box.getBoundingClientRect(); if (r.width) setAt(((x - r.left) / r.width) * 100); };
+  box.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    box.classList.add('is-dragging');
+    box.setPointerCapture?.(e.pointerId);
+    fromX(e.clientX);
+  });
+  box.addEventListener('pointermove', (e) => { if (box.classList.contains('is-dragging')) fromX(e.clientX); });
+  const stop = () => box.classList.remove('is-dragging');
+  box.addEventListener('pointerup', stop);
+  box.addEventListener('pointercancel', stop);
+  handle.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100 }[e.key];
+    if (d == null) return;
+    e.preventDefault();
+    e.stopPropagation(); // the arrow keys move the handle, not the tour
+    setAt(parseFloat(box.style.getPropertyValue('--at')) + d);
+  });
+  return box;
+}
+
 export const ui = {
   h, svg, icon,
   window: window_, browser, terminal, termInput, termLine, split, pane,
@@ -471,6 +512,7 @@ export const ui = {
   board, node, edge, pin, popover,
   code,
   scaled, phone, avatar, avatars, sparkline, chart, stat,
+  compare,
 };
 
 export { SVG_NS };

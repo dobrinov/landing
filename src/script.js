@@ -26,6 +26,7 @@ export class Script {
   show(sel) { this.ops.push({ op: 'set', sel, props: { attrs: { hidden: null } } }); return this; }
   hide(sel) { this.ops.push({ op: 'set', sel, props: { attrs: { hidden: '' } } }); return this; }
   // Presses on an element, applies the change while the cursor follows it, and lets go.
+  // o.on: apply the change to other elements instead (a handle whose position its parent holds).
   drag(sel, props, o) { this.ops.push({ op: 'drag', sel, props, o: o || {} }); return this; }
   toast(text, o) { this.ops.push({ op: 'toast', text, o: o || {} }); return this; }
   // A coachmark next to sel: note('#save', 'Saved') or note('#save', { title, body, place, ring }).
@@ -178,12 +179,13 @@ export async function play(ops, ctx, { instant = false, replay = instant, token 
       case 'drag': {
         const el = $(step.sel);
         if (!el) break;
-        if (instant) { applyProps([el], step.props); break; }
+        const targets = step.o.on ? $$(step.o.on) : [el];
+        if (instant) { applyProps(targets, step.props); break; }
         await moveTo(el, step.o);
         ctx.cursor.press();
         el.classList.add('lk-dragging');
         await pause(160);
-        applyProps([el], step.props);
+        applyProps(targets, step.props);
         // follow the element while its CSS transition runs
         const until = Date.now() + (step.o.ms ?? 700);
         while (Date.now() < until) {
