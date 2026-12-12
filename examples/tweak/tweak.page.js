@@ -9,6 +9,7 @@ const app = (body, url = LOCAL) => ({ kind: 'window', url, body });
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.tweak,
   name: 'Tweak',
   icon: '../icons/tweak.svg',

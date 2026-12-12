@@ -12,6 +12,7 @@ const week = (pdf) => ({ kind: 'kanban', columns: [
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.shape,
   name: 'Shape',
   icon: '../icons/shape.svg',

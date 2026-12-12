@@ -213,6 +213,40 @@ function problem(d) {
     h('div', null, h('h3', null, x.solutionLabel || 'What it does'), h('p', null, x.solution)))));
 }
 
+// “Updated 3 Dec 2026”. d.updated is a date ('2026-12-03'), or true to ask GitHub for the date of the
+// last commit to d.repo (a github.com link, which may name a folder: …/tree/main/me). It stays hidden
+// until there is a date, so a failed request shows nothing.
+const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+function updated(d) {
+  if (!d.updated) return null;
+  const el = h('time', { class: 'sc-updated', hidden: true });
+  const paint = (iso) => {
+    const t = new Date(iso);
+    if (isNaN(t)) return;
+    el.dateTime = t.toISOString().slice(0, 10);
+    el.textContent = 'Updated ' + DAY.format(t);
+    el.hidden = false;
+  };
+  if (typeof d.updated === 'string') { paint(d.updated); return el; }
+  const m = /github\.com\/([^/]+)\/([^/#?]+)(?:\/tree\/([^/]+)\/([^#?]+))?/.exec(d.repo || '');
+  if (!m || typeof fetch !== 'function') return null;
+  const url = `https://api.github.com/repos/${m[1]}/${m[2]}/commits?per_page=1` + (m[3] ? `&sha=${m[3]}&path=${m[4]}` : '');
+  const key = 'sc-updated:' + url;
+  let cached = null;
+  try { cached = sessionStorage.getItem(key); } catch (e) { /* private mode */ }
+  if (cached) { paint(cached); return el; }
+  fetch(url, { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list) => {
+      const iso = list && list[0] && list[0].commit && list[0].commit.committer && list[0].commit.committer.date;
+      if (!iso) return;
+      paint(iso);
+      try { sessionStorage.setItem(key, iso); } catch (e) { /* private mode */ }
+    })
+    .catch(() => { /* offline or rate-limited: no stamp */ });
+  return el;
+}
+
 // On a site page, the way back to the list of tools: d.back, or the “More tools” list's link.
 function backLink(d) {
   const b = d.back || (d.site && d.more && d.more.href ? { label: d.more.all || 'All tools', href: d.more.back || d.more.href } : null);
@@ -230,14 +264,15 @@ function hero(d) {
   return h('section', { id: 'top', class: 'sc-hero' }, h('div', { class: 'sc-wrap sc-hero-in' },
     h('div', { class: 'sc-hero-copy' },
       backLink(d),
-      d.site ? h('div', { class: 'sc-ident' }, d.icon ? h('img', { src: d.icon, alt: '', width: 48, height: 48 }) : null, h('div', null, h('b', null, d.name), x.eyebrow ? h('span', null, x.eyebrow) : null))
+      d.site ? h('div', { class: 'sc-ident' }, d.icon ? h('img', { src: d.icon, alt: '', width: 48, height: 48 }) : null, h('div', null, h('b', null, d.name), x.eyebrow ? h('span', null, x.eyebrow) : null, updated(d)))
         : x.eyebrow ? h('span', { class: 'sc-eyebrow' }, x.eyebrow) : null,
       h('h1', null, x.title),
       x.lede ? h('p', { class: 'sc-lede' }, x.lede) : null,
       h('div', { class: 'sc-row' }, button({ label: 'Install', href: '#install', ...(x.primary || {}) }, 'is-primary is-lg'), button(x.secondary || { label: 'See what it does', href: '#features', icon: 'down' }, d.site ? 'is-ghost is-lg' : 'is-text is-lg'),
         d.site && d.repo ? button({ label: 'GitHub', href: d.repo, icon: 'github' }, 'is-ghost is-lg') : null),
       x.command ? cmdBox(x.command) : null,
-      x.facts ? h('ul', { class: 'sc-hero-facts' }, x.facts.map((f) => h('li', null, f))) : null),
+      x.facts ? h('ul', { class: 'sc-hero-facts' }, x.facts.map((f) => h('li', null, f))) : null,
+      d.site ? null : updated(d)),
     h('div', { class: 'sc-hero-art' + (x.screen && term ? ' has-both' : '') }, term, x.screen ? h('div', { class: 'sc-hero-screen' }, screen(x.screen)) : null)));
 }
 

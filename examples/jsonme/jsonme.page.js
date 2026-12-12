@@ -10,6 +10,7 @@ const y = (year) => (year - 2010) / 1.5;
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.jsonme,
   name: '{me}',
   icon: '../icons/jsonme.svg',

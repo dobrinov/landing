@@ -113,6 +113,10 @@ html:has(.sc-page) { scroll-behavior: smooth; scroll-padding-top: 76px; }
 .sc-ident img { border-radius: 11px; }
 .sc-ident b { display: block; font-size: 17px; font-weight: 600; }
 .sc-ident span { display: block; font-size: 14px; color: var(--sc-text-3); }
+.sc-updated { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sc-text-3); }
+.sc-updated::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--sc-new); }
+.sc-updated[hidden] { display: none; }
+.sc-ident .sc-updated { margin-top: 2px; }
 
 /* the problem / what it does, as on the tools page */
 .sc-problem-sec { padding: 0 0 80px; }

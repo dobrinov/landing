@@ -11,6 +11,7 @@ const app = (on, body) => ({ kind: 'window', dark: true, title: 'Investor · hou
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.investor,
   name: 'Investor',
   icon: '../icons/investor.svg',

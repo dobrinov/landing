@@ -14,6 +14,7 @@ const DEFINITION = `export default {
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.landing,
   name: 'Landing',
   icon: '../icons/landing.svg',

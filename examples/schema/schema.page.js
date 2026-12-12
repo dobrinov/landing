@@ -26,6 +26,7 @@ const SHORT = {
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.schema,
   name: 'schema',
   icon: '../icons/schema.svg',

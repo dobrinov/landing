@@ -31,6 +31,7 @@ const docs = { kind: 'doc', title: 'Example Docs · Guide', lines: [
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.circle,
   name: 'Circle',
   icon: '../icons/circle.png',

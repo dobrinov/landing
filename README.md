@@ -167,6 +167,7 @@ A page is one object. Every section but the hero is optional:
 |---|---|
 | `name`, `icon`, `repo`, `footer` | the tool's name and icon above the headline, the GitHub link and the footer line |
 | `site` | `{ name, href, avatar, links: [{ label, href, current }], themeKey }`: the bar of the site the page belongs to (dobrinov.github.io's: the person, Me / Tools / Blog, and an Auto / Light / Dark switch stored under `themeKey`). Without it the bar shows the tool and section links |
+| `updated` | a date (`'2026-12-03'`), or `true` for the date of the last commit to `repo` on GitHub, fetched when the page opens (a `…/tree/main/folder` link counts that folder only). Shows “Updated 3 Dec 2026” under the tool's name; nothing if the request fails |
 | `back` | `{ label, href }`: the link above the tool's name back to the list of tools. A site page with a `more` list gets one by itself, to `more.back` or `more.href` |
 | `problem` | `{ problem, solution }`: “The problem” and “What it does”, under the hero |
 | `accent` | `'blue'`, `'teal'`, `'green'`, `'ink'` or any colour that white text can sit on |

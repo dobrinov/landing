@@ -24,6 +24,7 @@ const WALLETS = 'Wallet payments';
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.roadmap,
   name: 'Roadmap',
   icon: '../icons/roadmap.svg',

@@ -6,6 +6,7 @@ const seats = (picked = [0, 1], taken = [4, 9, 15, 20, 26], blocked = [30, 31, 3
 
 export default {
   site: SITE,
+  updated: true,
   problem: PROBLEMS.wireframe,
   name: 'Wireframe',
   icon: '../icons/wireframe.svg',
