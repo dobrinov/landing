@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · Plan, track and rehearse your investing decisions</title>
+<meta name="description" content="A free, open-source investing tool that runs in your browser. Import broker statements, keep double-entry books, plan trades before you make them and see where your money could be in 20 years. No account, no server, no tracking: everything stays in one encrypted file you keep.">
+<link rel="icon" href="../icons/investor.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>Investor: plan, track and rehearse your investing decisions, in one encrypted file you keep. Install: <a href="https://dobrinov.github.io/investor/app/">open the app in your browser</a> (nothing to install) or <a href="https://github.com/dobrinov/investor/releases/latest">download it for macOS, Windows or Linux</a>; create your file with a password; import a statement from IBKR or Revolut. <a href="https://github.com/dobrinov/investor">Source on GitHub</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './investor.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

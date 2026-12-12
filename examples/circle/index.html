@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circle · A calm, sidebar-first browser</title>
+<meta name="description" content="The calm, sidebar-first browser. Spaces, Spotlight, split view and docked DevTools — open source, built in Rust on Chromium, and ready for AI agents.">
+<link rel="icon" href="../icons/circle.png" type="image/png">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>Circle: a calm, sidebar-first browser for macOS 12+, Windows 10+ (64-bit) and Linux (x86_64 and arm64). Install: <a href="https://github.com/dobrinov/circle/releases/latest">download the latest release</a>, install it (on macOS, if it says it could not verify Circle, choose Done, then System Settings → Privacy &amp; Security → Open Anyway), then let your agent in: <code>claude mcp add circle -- /Applications/Circle.app/Contents/MacOS/circle-mcp</code> and “Allow Agent Control” in the command bar. <a href="https://github.com/dobrinov/circle">Source on GitHub</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './circle.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

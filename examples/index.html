@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools · Deyan Dobrinov</title>
+<link rel="icon" href="icons/landing.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/showcase.css">
+<style>
+  html, body { margin: 0; }
+  /* The list of tools as on dobrinov.github.io/tools: one tool at a time, arrows, and a dock of icons. */
+  .tl { min-height: calc(100vh - 81px); display: flex; flex-direction: column; }
+  .tl-stage { position: relative; flex: 1; display: flex; align-items: center; width: 100%; max-width: 1136px; margin: 0 auto; box-sizing: border-box; padding: 24px 72px; }
+  .tl-slide { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; animation: sc-rise .45s cubic-bezier(.22, 1, .36, 1); }
+  .tl-logo { width: 104px; height: 104px; border-radius: 23px; filter: drop-shadow(0 10px 24px rgba(21, 23, 28, .18)); }
+  .tl-slide h2 { margin: 0; font-size: clamp(40px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
+  .tl-what { margin: 0; max-width: 760px; font-size: clamp(18px, 2.2vw, 24px); line-height: 1.4; font-weight: 500; color: var(--sc-prose); text-wrap: balance; }
+  .tl-facts { max-width: 820px; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; text-align: left; border-top: 1px solid var(--sc-line); padding-top: 24px; margin-top: 8px; }
+  .tl-facts h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sc-text-3); }
+  .tl-facts p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--sc-text-2); }
+  .tl-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+  .tl-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sc-line); border-radius: 999px; background: var(--sc-surface); color: var(--sc-text); box-shadow: 0 2px 8px rgba(21, 23, 28, .08); cursor: pointer; }
+  .tl-arrow:hover { border-color: var(--sc-line-2); }
+  .tl-arrow.is-prev { left: 0; } .tl-arrow.is-next { right: 0; }
+  .tl-dock { display: flex; justify-content: center; gap: 6px; padding: 8px 0 32px; overflow-x: auto; scrollbar-width: none; }
+  .tl-dock button { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 92px; padding: 0 5px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tl-dock img { width: 44px; height: 44px; border-radius: 10px; opacity: .65; filter: grayscale(.6); transition: width .3s, height .3s, opacity .3s, filter .3s; }
+  .tl-dock button:hover img { opacity: 1; }
+  .tl-dock span { font-size: 12px; line-height: 16px; font-weight: 600; opacity: 0; }
+  .tl-dock [aria-selected="true"] img { width: 64px; height: 64px; opacity: 1; filter: none; box-shadow: 0 8px 20px rgba(21, 23, 28, .14); border-radius: 14px; }
+  .tl-dock [aria-selected="true"] span { opacity: 1; }
+  @media (max-width: 720px) {
+    .tl-stage { padding: 16px 20px; }
+    .tl-arrow { display: none; }
+    .tl-facts { grid-template-columns: 1fr; gap: 12px; }
+    .tl-dock { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="sc-page" id="app"></div>
+<script type="module">
+  import { siteBar } from '../src/showcase.js';
+  import { TOOLS, SITE, PROBLEMS } from './tools.js';
+
+  const ARROW = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const text = (tag, cls, t) => { const e = el(tag, cls); e.textContent = t; return e; };
+  const link = (label, href, cls) => { const a = text('a', 'sc-btn ' + cls, label); a.href = href; return a; };
+
+  const app = document.getElementById('app');
+  const site = { ...SITE, avatar: 'icons/avatar.jpg', links: SITE.links.map((l) => (l.current ? { ...l, href: './' } : l)) };
+  const main = el('main', 'tl');
+  const stage = el('div', 'tl-stage');
+  const prev = el('button', 'tl-arrow is-prev', ARROW('M15 6l-6 6 6 6')); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous tool');
+  const next = el('button', 'tl-arrow is-next', ARROW('M9 6l6 6-6 6')); next.type = 'button'; next.setAttribute('aria-label', 'Next tool');
+  const slot = el('div'); slot.style.width = '100%'; slot.setAttribute('aria-live', 'polite');
+  stage.append(prev, slot, next);
+  const dock = el('div', 'tl-dock'); dock.setAttribute('role', 'tablist'); dock.setAttribute('aria-label', 'Choose a tool');
+  const tabs = TOOLS.map((t, i) => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+    const img = el('img'); img.src = t.icon.replace('../', ''); img.alt = '';
+    b.append(img, text('span', null, t.name));
+    b.addEventListener('click', () => go(i));
+    dock.append(b); return b;
+  });
+  main.append(stage, dock);
+  app.append(siteBar(site), main);
+
+  let cur = -1;
+  function go(i, quiet) {
+    i = (i + TOOLS.length) % TOOLS.length;
+    if (i === cur) return;
+    cur = i;
+    const t = TOOLS[i], p = PROBLEMS[t.id];
+    const s = el('article', 'tl-slide'); s.setAttribute('aria-label', `${i + 1} of ${TOOLS.length}: ${t.name}`);
+    const logo = el('img', 'tl-logo'); logo.src = t.icon.replace('../', ''); logo.alt = '';
+    const facts = el('div', 'tl-facts');
+    for (const [h, body] of [['The problem', p.problem], ['What it does', p.solution]]) { const d = el('div'); d.append(text('h3', null, h), text('p', null, body)); facts.append(d); }
+    const links = el('div', 'tl-links');
+    links.append(link('View', t.id + '/', 'is-primary'), link('Install', t.id + '/#install', 'is-ghost'), link('GitHub', t.repo, 'is-ghost'));
+    s.append(logo, text('h2', null, t.name), text('p', 'tl-what', t.tagline), facts, links);
+    slot.replaceChildren(s);
+    tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+    tabs[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (!quiet) history.replaceState(null, '', '#' + t.id);
+  }
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+  dock.addEventListener('keydown', (e) => {
+    const to = e.key === 'ArrowRight' ? cur + 1 : e.key === 'ArrowLeft' ? cur - 1 : null;
+    if (to == null) return;
+    e.preventDefault(); go(to); tabs[cur].focus();
+  });
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, [role="tablist"]')) return;
+    if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  // A tool page's “All tools” link lands here on that tool: index.html#roadmap.
+  const fromHash = () => Math.max(0, TOOLS.findIndex((t) => t.id === location.hash.slice(1)));
+  addEventListener('hashchange', () => go(fromHash(), true));
+  go(fromHash(), true);
+</script>
+</body>
+</html>

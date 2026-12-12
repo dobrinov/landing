@@ -8,11 +8,17 @@
   "exports": {
     ".": "./src/index.js",
     "./element": "./src/element.js",
-    "./landing.css": "./src/landing.css"
+    "./landing.css": "./src/landing.css",
+    "./showcase": "./src/showcase.js",
+    "./showcase.css": "./src/showcase.css"
   },
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "scripts": {
     "test": "node --test test/"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

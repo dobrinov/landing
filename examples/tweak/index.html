@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tweak · Your coding agent, directly in the browser</title>
+<meta name="description" content="A Chrome extension for Claude Code. Point at any part of your running app, ask which component renders it and how it works, or hand the agent a task.">
+<link rel="icon" href="../icons/tweak.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>Tweak: your coding agent, directly in the browser. A Chrome extension for Claude Code. You need Chrome, Node 20+ and Claude Code. Install: <code>git clone https://github.com/dobrinov/tweak</code>, <code>cd tweak &amp;&amp; npm install &amp;&amp; npm run bridge</code>, then in chrome://extensions turn on Developer mode, click Load unpacked and pick the extension folder. <a href="https://github.com/dobrinov/tweak">Source on GitHub</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './tweak.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

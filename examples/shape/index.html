@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape · From a messy idea to a plan everyone gets</title>
+<meta name="description" content="Shape is one board for the whole project: mindmaps, plans, timelines, wireframes, decisions and slides. Throw in what you know and the AI you already pay for sorts it; copy the board as a prompt and let an LLM build it. Free, open source, no account: your board is a text file in your repo.">
+<link rel="icon" href="../icons/shape.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>Shape: one board for the whole project. Try it in your browser: <a href="https://dobrinov.github.io/shape/app/">dobrinov.github.io/shape/app</a>. Install on macOS: <code>brew install dobrinov/tap/shape</code>, or <a href="https://github.com/dobrinov/shape/releases/latest/download/Shape.dmg">download Shape.dmg</a>. Windows, in PowerShell: <code>irm https://dobrinov.github.io/shape/install.ps1 | iex</code>. Linux: <code>curl -fsSL https://dobrinov.github.io/shape/install.sh | sh</code>. <a href="https://github.com/dobrinov/shape">Source on GitHub</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './shape.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

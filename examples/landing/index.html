@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing · Landing pages that show your tool at work</title>
+<meta name="description" content="Landing is a dependency-free JavaScript library for landing pages that show a tool at work: a scrolling page with a hero run, a feature explorer and copyable install steps, or a full-screen guided tour. Built from fake screens, written as code.">
+<link rel="icon" href="../icons/landing.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>Landing is a dependency-free JavaScript library for landing pages that show a tool at work: a scrolling page or a full-screen guided tour. Get it on <a href="https://github.com/dobrinov/landing">GitHub</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './landing.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

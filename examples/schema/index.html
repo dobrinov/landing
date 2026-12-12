@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>schema · See your database schema, and how it changes</title>
+<meta name="description" content="Interactive ER diagrams and visual git diffs for Postgres structure.sql, MySQL dumps, SQLite schemas and Rails schema.rb files. Rust + WebAssembly. CLI, browser viewer, embeddable diagrams and AI agent skills.">
+<link rel="icon" href="../icons/schema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>schema: see your database schema, and how it changes. Install: <code>brew install dobrinov/tap/schema</code>, then run <code>schema</code> in a repository with a structure.sql or schema.rb. Binaries for macOS, Linux and Windows: <a href="https://github.com/dobrinov/schema/releases/latest">latest release</a>. <a href="https://github.com/dobrinov/schema">Source on GitHub</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './schema.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

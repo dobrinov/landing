@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe · Clickable LoFi prototypes instead of specs, for Claude Code</title>
+<meta name="description" content="Type /sketch and one sentence. Claude builds a clickable LoFi prototype with test users, your team comments on any element, and the agent changes the screen while they watch.">
+<link rel="icon" href="../icons/wireframe.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>Wireframe: clickable LoFi prototypes instead of specs, for Claude Code. Install: <code>/plugin marketplace add dobrinov/wireframe</code>, <code>/plugin install wireframe@dobrinov</code>, <code>/sketch setup</code>. <a href="https://github.com/dobrinov/wireframe">Source on GitHub</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './wireframe.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{me} · A CV and blog in your own repo</title>
+<meta name="description" content="{me} turns me.json and a folder of Markdown posts into a CV and blog, published from your own repo by a GitHub Action. A developer CV that shows proof, not keywords. Free and open source, no server, no account.">
+<link rel="icon" href="../icons/jsonme.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../src/showcase.css">
+<style>html, body { margin: 0; background: #f7f8fa; }</style>
+</head>
+<body>
+<div id="page">
+<noscript>{me} turns me.json and a folder of Markdown posts into a CV and blog, published from your own repo by a GitHub Action. <a href="https://dobrinov.github.io/jsonme/write/">Write your CV</a>, <a href="https://dobrinov.github.io/jsonme/example/">see an example</a> or <a href="https://github.com/dobrinov/jsonme/tree/main/me">read the code</a>.</noscript>
+</div>
+<script type="module">
+  import { showcase } from '../../src/showcase.js';
+  import page from './jsonme.page.js';
+  showcase('#page', page);
+</script>
+</body>
+</html>

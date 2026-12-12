@@ -146,3 +146,38 @@ Tones: `gray`, `blue`, `teal`, `green`, `amber`, `red`, `purple`. Timeline posit
 | `onSlide` | | called with `{ index, id, kind }`; the root also fires `landing:slide` and `landing:theme` events |
 
 The tour instance has `go(indexOrId)`, `next()`, `prev()`, `setTheme(name)`, `toggleTheme()` and `destroy()`.
+
+## Showcase: a page that scrolls
+
+The second format. No slides and nothing to sit through: one scrolling page whose hero shows the tool or its agent at work beside the result, a feature explorer that shows what you type, what appears on screen and what was done, and copyable install steps one click away from every section. `src/showcase.js` and `src/showcase.css`, no dependencies.
+
+```html
+<link rel="stylesheet" href="src/showcase.css">
+<div id="page"></div>
+<script type="module">
+  import { showcase } from './src/showcase.js';
+  import page from './wireframe.page.js';
+  showcase('#page', page);
+</script>
+```
+
+A page is one object. Every section but the hero is optional:
+
+| key | what it is |
+|---|---|
+| `name`, `icon`, `repo`, `footer` | the tool's name and icon above the headline, the GitHub link and the footer line |
+| `site` | `{ name, href, avatar, links: [{ label, href, current }], themeKey }`: the bar of the site the page belongs to (dobrinov.github.io's: the person, Me / Tools / Blog, and an Auto / Light / Dark switch stored under `themeKey`). Without it the bar shows the tool and section links |
+| `back` | `{ label, href }`: the link above the tool's name back to the list of tools. A site page with a `more` list gets one by itself, to `more.back` or `more.href` |
+| `problem` | `{ problem, solution }`: “The problem” and “What it does”, under the hero |
+| `accent` | `'blue'`, `'teal'`, `'green'`, `'ink'` or any colour that white text can sit on |
+| `hero` | `{ eyebrow, title, lede, primary, secondary, command, facts, run, screen }`. `run` is `{ title, prompt, mark, steps, done }`: the prompt types itself, the steps tick in, then `screen` (the result) appears over it |
+| `how` | `{ title, lede, steps: [{ title, cmd, body }] }`, usually three |
+| `features` | `{ title, lede, agent, autoplay, dwell, items: [{ title, body, ask, askMono, screen, did }] }`. On a wide screen it plays through the items until the visitor picks one; on a phone each item opens under its title |
+| `contrast` | `{ title, without: { label, text }, with: { label, text } }` |
+| `facts` | `[{ value, label }]` |
+| `install` | `{ cta, title, body, links, note, steps }` or `platforms: [{ label, match: 'mac' \| 'windows' \| 'linux', steps }]`, which opens on the visitor's platform. A step is `{ title, cmd, body, link }`; a `cmd` gets a Copy button |
+| `more` | `{ title, href, all, tools: [{ name, tagline, icon, href }] }` |
+
+The look is dobrinov.github.io's: Geist, ink on white, hairlines, a black primary button, and dark mode from the system or `html[data-theme]`. Screens come from a kit of fake UI parts, each `{ kind, ... }`: `list`, `terminal`, `gantt`, `kanban`, `tables` (ER diagrams), `chat`, `stats`, `doc`, `grid`, `window` (wraps another screen, with an optional sidebar) and `split`. Most parts take a `tone` per item: `new`, `gone`, `warn`, `on`, `accent` or `muted`. `screen(def)` is exported too.
+
+Pages for every tool are in `examples/<tool>/`. Serve the repository root (`python3 -m http.server`) and open `/examples/`.
